@@ -28,7 +28,7 @@ python validacion/validacion_independiente.py datos/prueba_analista_datos_powerb
 USD 14,110,108.66 recibido − 808,579.68 descartado = 13,301,528.98 cargado (diferencia 0).
 
 ## IA conectada
-Claude con el Power BI Authoring MCP Server (Microsoft) construyó consultas, tablas, relaciones, 70 medidas, roles RLS y documentación. Cada cifra se validó contra el script independiente; los errores detectados están en la hoja Bitacora_IA.
+Claude con el Power BI Authoring MCP Server (Microsoft) construyó consultas, tablas, relaciones, 64 medidas, roles RLS y documentación. Cada cifra se validó contra el script independiente; los errores detectados están en la hoja Bitacora_IA.
 
 ## Autor
 Jeremy Martinez
