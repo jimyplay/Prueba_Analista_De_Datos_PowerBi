@@ -1,0 +1,41 @@
+/// Catálogo de clientes normalizado (IDs en mayúsculas, segmento con formato uniforme, C023 sin duplicar).
+table dCliente
+	lineageTag: 928a2b97-bb65-4286-96c3-193e0839e790
+
+	column ClienteID
+		dataType: string
+		lineageTag: ccd024fb-af72-40bc-a3b9-7baf75c7977f
+		sourceColumn: ClienteID
+
+	column Cliente
+		dataType: string
+		lineageTag: a9adce78-f9a8-430f-991a-7bb8b5b720c2
+		sourceColumn: Cliente
+
+	column SegmentoCliente
+		dataType: string
+		lineageTag: 488059b8-4114-4db1-98e7-44a1b6062920
+		sourceColumn: SegmentoCliente
+
+	column Ciudad
+		dataType: string
+		lineageTag: c002e95f-c10a-411f-8f1c-c20aa43a039e
+		sourceColumn: Ciudad
+
+	/// Estado del catálogo; está desactualizado (11 inactivos con compras recientes), no se usa para filtrar.
+	column Estado
+		dataType: string
+		lineageTag: 6a64625c-d5de-4b9f-b7dd-b9411be9f833
+		sourceColumn: Estado
+
+	partition dCliente = m
+		mode: import
+		source =
+				let
+				    Origen = Excel.Workbook(File.Contents(RutaArchivo), null, true),
+				    Enc = Table.PromoteHeaders(Origen{[Item = "Clientes", Kind = "Sheet"]}[Data], [PromoteAllScalars = true]),
+				    Limpio = Table.TransformColumns(Enc, {{"ClienteID", each Text.Upper(Text.Trim(_)), type text}, {"Cliente", Text.Trim, type text}, {"SegmentoCliente", each Text.Proper(Text.Trim(_)), type text}, {"Ciudad", Text.Trim, type text}, {"Estado", Text.Trim, type text}}),
+				    SinDup = Table.Distinct(Limpio, {"ClienteID"})
+				in
+				    SinDup
+

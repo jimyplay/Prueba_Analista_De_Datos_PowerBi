@@ -255,10 +255,10 @@ RETURN DIVIDE ( Neta, [Venta a Precio Lista] ) - 1
 -- Precio neto realizado frente al precio de lista base (negativo = se vende bajo lista).
 
 Margen % sin Descuento =
-VAR Desc = CALCULATE ( [Monto Descuento], NOT ISBLANK ( fVentas[CostoUnitario] ) )
-RETURN DIVIDE ( [Margen Bruto] + Desc, [Venta con Costo] + Desc )
+VAR MontoDesc = CALCULATE ( [Monto Descuento], NOT ISBLANK ( fVentas[CostoUnitario] ) )
+RETURN DIVIDE ( [Margen Bruto] + MontoDesc, [Venta con Costo] + MontoDesc )
 
-Impacto Descuento en Margen (p.p.) = [Margen Bruto %] - [Margen % sin Descuento]
+Impacto Descuento en Margen = [Margen Bruto %] - [Margen % sin Descuento]
 -- Puntos de margen que se pierden por descuentos.
 ```
 
@@ -350,3 +350,16 @@ dVendedor[VendedorID] IN
 5. **Variación 2025 vs 2024**: cascada (waterfall) Venta AA → Ef Precio → Ef Volumen → Ef Mezcla → Venta 2025.
 6. **Calidad de datos**: tarjetas de conciliación, barras por TipoProblema y Tratamiento, tabla de filas descartadas.
 Filtros comunes: Año, Mes, Vendedor, Línea, Marca, Segmento, Ciudad (panel de slicers sincronizado).
+
+## 8. Cascada de precio / volumen / mezcla
+```dax
+PasosPVM = DATATABLE ( "Paso", STRING, "Orden", INTEGER,
+    { { "Venta 2024 comparable", 1 }, { "Efecto precio", 2 }, { "Efecto volumen", 3 }, { "Efecto mezcla", 4 } } )
+
+Valor PVM =
+SWITCH ( SELECTEDVALUE ( PasosPVM[Paso] ),
+    "Venta 2024 comparable", [Venta AA],
+    "Efecto precio", [Ef Precio], "Efecto volumen", [Ef Volumen], "Efecto mezcla", [Ef Mezcla],
+    [Venta Neta] )
+```
+El código vigente de todas las medidas está en `powerbi/PruebaCSC.SemanticModel/definition/tables/_Medidas.tmdl`.

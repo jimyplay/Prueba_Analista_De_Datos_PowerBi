@@ -1,0 +1,51 @@
+/// Una fila por (fila de origen, tipo de problema) con su tratamiento: Corregida, Descartada o Conservada y documentada.
+table CalidadProblemas
+	lineageTag: de54d8a8-f1b1-4e88-84f0-0475c6b25b5a
+
+	column FilaOrigen
+		dataType: int64
+		lineageTag: 1bde9e42-11fa-4669-a6bc-db74a48e2a37
+		summarizeBy: none
+		sourceColumn: FilaOrigen
+
+	column VentaNeta
+		dataType: double
+		formatString: \$#,0.00
+		lineageTag: ab5cf883-1e41-4050-8846-7c8f1fe4385a
+		sourceColumn: VentaNeta
+
+	column TipoProblema
+		dataType: string
+		lineageTag: 0741f65c-9124-449a-a566-4a8c5d80f6a1
+		sourceColumn: TipoProblema
+
+	column Tratamiento
+		dataType: string
+		lineageTag: 420b8f6f-2f55-45fb-a996-d81f81a71aae
+		sourceColumn: Tratamiento
+
+	partition CalidadProblemas = m
+		mode: import
+		source =
+				let
+				    Base = Calidad_Ventas,
+				    Vend = Table.Buffer(Table.PromoteHeaders(Excel.Workbook(File.Contents(RutaArchivo), null, true){[Item = "Vendedores", Kind = "Sheet"]}[Data], [PromoteAllScalars = true])),
+				    Prod = Table.Buffer(dProducto),
+				    NombreVend = Table.AddColumn(Base, "VendCat", each try Vend{[VendedorID = [VendedorID]]}[Vendedor] otherwise null),
+				    MarcaCat = Table.AddColumn(NombreVend, "MarcaCat", each try Prod{[ProductoID = [ProductoID]]}[Marca] otherwise null),
+				    P1 = Table.AddColumn(MarcaCat, "p1", each if [Corr_FechaTexto] then "Fecha en texto dd/mm/aaaa" else null),
+				    P2 = Table.AddColumn(P1, "p2", each if [Corr_ClienteID] then "ClienteID con espacios o minúsculas" else null),
+				    P3 = Table.AddColumn(P2, "p3", each if [SegmentoCliente] = null or [SegmentoCliente] <> Text.Proper(Text.Trim([SegmentoCliente])) then "Segmento vacío o mal escrito" else null),
+				    P4 = Table.AddColumn(P3, "p4", each if [Ciudad] = null then "Ciudad vacía" else null),
+				    P5 = Table.AddColumn(P4, "p5", each if [Vendedor] <> [VendCat] then "Nombre de vendedor distinto al catálogo" else null),
+				    P6 = Table.AddColumn(P5, "p6", each if [MarcaCat] <> null and [Marca] <> [MarcaCat] then "Marca mal escrita" else null),
+				    P7 = Table.AddColumn(P6, "p7", each [MotivoDescarte]),
+				    P8 = Table.AddColumn(P7, "p8", each if [Estado] = "Válida" and [Cantidad] < 0 then "Devolución (cantidad negativa)" else null),
+				    P9 = Table.AddColumn(P8, "p9", each if [Estado] = "Válida" and [ProductoID] = "P057" then "Producto fuera de catálogo (P057)" else null),
+				    Sel = Table.SelectColumns(P9, {"FilaOrigen", "VentaNeta", "p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9"}),
+				    Unpiv = Table.UnpivotOtherColumns(Sel, {"FilaOrigen", "VentaNeta"}, "Col", "TipoProblema"),
+				    Trat = Table.AddColumn(Unpiv, "Tratamiento", each if [Col] = "p7" then "Descartada" else if List.Contains({"p8", "p9"}, [Col]) then "Conservada y documentada" else "Corregida", type text),
+				    Fin = Table.TransformColumnTypes(Table.RemoveColumns(Trat, {"Col"}), {{"TipoProblema", type text}, {"FilaOrigen", Int64.Type}, {"VentaNeta", type number}})
+				in
+				    Fin
+

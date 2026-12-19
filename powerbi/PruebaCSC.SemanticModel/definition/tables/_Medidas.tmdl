@@ -1,0 +1,480 @@
+/// Tabla contenedora de todas las medidas del modelo, organizadas por carpetas.
+table _Medidas
+	lineageTag: 4720a66f-db9a-4fc7-a8fb-9c1cf21d0576
+
+	/// Fecha de corte oficial de la información (15/12/2025).
+	measure 'Fecha Corte' = DATE ( 2025, 12, 15 )
+		formatString: dd/mm/yyyy
+		displayFolder: 01 Base
+		lineageTag: 42d5e1db-732c-4830-9302-70fac2a14d4c
+
+	/// Venta neta en USD después de descuento; las devoluciones restan.
+	measure 'Venta Neta' = SUM ( fVentas[VentaNeta] )
+		formatString: \$#,0.00
+		displayFolder: 01 Base
+		lineageTag: 499921e1-d1fe-482c-913d-1326257afbfc
+
+	/// Unidades netas vendidas (ventas menos devoluciones).
+	measure Unidades = SUM ( fVentas[Cantidad] )
+		formatString: #,0
+		displayFolder: 01 Base
+		lineageTag: 1931a2aa-9ac0-4191-9736-6b54337b6753
+
+	/// Venta antes de descuento: cantidad x precio unitario.
+	measure 'Venta Bruta' = SUMX ( fVentas, fVentas[Cantidad] * fVentas[PrecioUnitario] )
+		formatString: \$#,0.00
+		displayFolder: 01 Base
+		lineageTag: 2afafe02-e96e-41f5-a5c6-1be4ac9589cd
+
+	/// Monto devuelto en valor absoluto (líneas con cantidad negativa).
+	measure Devoluciones = - CALCULATE ( [Venta Neta], fVentas[Cantidad] < 0 )
+		formatString: \$#,0.00
+		displayFolder: 01 Base
+		lineageTag: 73c0a5f7-b0d3-431a-95a7-f79c08707e17
+
+	/// Costo de lo vendido con el costo vigente en la fecha de cada venta.
+	measure Costo = SUMX ( fVentas, fVentas[Cantidad] * fVentas[CostoUnitario] )
+		formatString: \$#,0.00
+		displayFolder: 01 Base
+		lineageTag: 7cf1d4e3-cc2f-42eb-be87-84ab8c4e7d5a
+
+	/// Venta de las líneas que tienen costo (excluye P057, sin costo).
+	measure 'Venta con Costo' = CALCULATE ( [Venta Neta], NOT ISBLANK ( fVentas[CostoUnitario] ) )
+		formatString: \$#,0.00
+		displayFolder: 01 Base
+		lineageTag: 64739893-e806-4437-bfaf-015caf000cfc
+
+	/// Margen bruto en USD = venta con costo - costo.
+	measure 'Margen Bruto' = [Venta con Costo] - [Costo]
+		formatString: \$#,0.00
+		displayFolder: 01 Base
+		lineageTag: 41ae9dd8-b6cd-42ef-94f3-ef4e9fb15072
+
+	/// Margen bruto sobre la venta que tiene costo.
+	measure 'Margen Bruto %' = DIVIDE ( [Margen Bruto], [Venta con Costo] )
+		formatString: 0.00%
+		displayFolder: 01 Base
+		lineageTag: 75216f37-955e-4c68-a017-efa0a991c421
+
+	/// Control: venta excluida del margen por no tener costo.
+	measure 'Venta sin Costo' = [Venta Neta] - [Venta con Costo]
+		formatString: \$#,0.00
+		displayFolder: 01 Base
+		lineageTag: 6c90a065-087f-4e11-836f-aabaa41317ab
+
+	/// Venta acumulada del año hasta la fecha del contexto.
+	measure 'Venta YTD' = CALCULATE ( [Venta Neta], DATESYTD ( dFecha[Fecha] ) )
+		formatString: \$#,0.00
+		displayFolder: 02 Tiempo
+		lineageTag: db97d248-830f-4850-b334-d204deeb0e46
+
+	/// Unidades acumuladas del año.
+	measure 'Unidades YTD' = CALCULATE ( [Unidades], DATESYTD ( dFecha[Fecha] ) )
+		formatString: #,0
+		displayFolder: 02 Tiempo
+		lineageTag: 331ca419-45e6-4d7b-95f1-b92b5ebca35d
+
+	/// Venta acumulada del mes.
+	measure 'Venta MTD' = CALCULATE ( [Venta Neta], DATESMTD ( dFecha[Fecha] ) )
+		formatString: \$#,0.00
+		displayFolder: 02 Tiempo
+		lineageTag: 1745da73-dabe-4df4-97f6-64386a4052e5
+
+	/// Venta del mes anterior al contexto.
+	measure 'Venta Mes Anterior' = CALCULATE ( [Venta Neta], PREVIOUSMONTH ( dFecha[Fecha] ) )
+		formatString: \$#,0.00
+		displayFolder: 02 Tiempo
+		lineageTag: 1dbbe91b-1b41-4a81-a1dd-523d91418c22
+
+	/// Venta del mismo periodo del año anterior, limitada a días equivalentes a la fecha de corte (01/01 al 15/12).
+	measure 'Venta AA' = CALCULATE ( [Venta Neta], SAMEPERIODLASTYEAR ( dFecha[Fecha] ), dFecha[EnPeriodoComparable] = TRUE () )
+		formatString: \$#,0.00
+		displayFolder: 02 Tiempo
+		lineageTag: e146a845-817e-4ea6-b547-dace04802ed6
+
+	/// Unidades del mismo periodo comparable del año anterior.
+	measure 'Unidades AA' = CALCULATE ( [Unidades], SAMEPERIODLASTYEAR ( dFecha[Fecha] ), dFecha[EnPeriodoComparable] = TRUE () )
+		formatString: #,0
+		displayFolder: 02 Tiempo
+		lineageTag: 5638e2b7-5cbc-4fcd-94ff-4ba138f082e3
+
+	/// Venta YTD del año anterior en periodo comparable (01/01 al 15/12).
+	measure 'Venta YTD AA' = CALCULATE ( [Venta YTD], SAMEPERIODLASTYEAR ( dFecha[Fecha] ), dFecha[EnPeriodoComparable] = TRUE () )
+		formatString: \$#,0.00
+		displayFolder: 02 Tiempo
+		lineageTag: 997ff4eb-d6ee-410c-bf68-04a8a1d5277c
+
+	/// Variación interanual de la venta del periodo vs el periodo comparable del año anterior.
+	measure 'Var % AA' = DIVIDE ( [Venta Neta] - [Venta AA], [Venta AA] )
+		formatString: 0.00%
+		displayFolder: 02 Tiempo
+		lineageTag: 3d9f2b5b-41f4-46eb-b5fd-e8f4ad11a576
+
+	/// Variación interanual de la venta YTD vs la YTD comparable del año anterior.
+	measure 'Var % YTD AA' = DIVIDE ( [Venta YTD] - [Venta YTD AA], [Venta YTD AA] )
+		formatString: 0.00%
+		displayFolder: 02 Tiempo
+		lineageTag: 3478100a-cfbc-4d31-986e-9949dd6f9455
+
+	/// Promedio de la venta mensual de los últimos 3 meses (dic-2025 es parcial al 15/12).
+	measure 'Promedio Móvil 3M' = CALCULATE ( AVERAGEX ( VALUES ( dFecha[MesInicio] ), [Venta Neta] ), DATESINPERIOD ( dFecha[Fecha], MAX ( dFecha[Fecha] ), -3, MONTH ) )
+		formatString: \$#,0.00
+		displayFolder: 02 Tiempo
+		lineageTag: 3e04b817-ab67-4237-9aca-f80f19712834
+
+	/// Elige el nivel de meta según el contexto (vendedor, línea, ambos o global). Detecta RLS activo. Los niveles no se suman entre sí.
+	measure 'Nivel Meta Aplicable' =
+			VAR FiltroVend =
+			    ISFILTERED ( dVendedor )
+			        || COUNTROWS ( ALL ( dVendedor ) ) < MAX ( dVendedor[TotalVendedores] )
+			VAR FiltroLinea = ISFILTERED ( dLinea )
+			RETURN
+			    SWITCH ( TRUE (),
+			        FiltroVend && FiltroLinea, "Vendedor + Línea",
+			        FiltroVend, "Vendedor",
+			        FiltroLinea, "Línea de negocio",
+			        "Global" )
+		displayFolder: 03 Metas
+		lineageTag: 9586426b-3db4-4d53-86c9-182500a553cf
+
+	/// Meta mensual x días del mes en contexto hasta la fecha de corte / días del mes. Prorratea diciembre 2025 a 15/31. Usar a través de [Meta].
+	measure 'Meta Prorrateada' =
+			VAR Corte = [Fecha Corte]
+			RETURN
+			    SUMX (
+			        VALUES ( dFecha[MesInicio] ),
+			        VAR Mes = dFecha[MesInicio]
+			        VAR DiasMes = DAY ( EOMONTH ( Mes, 0 ) )
+			        VAR DiasSel = CALCULATE ( COUNTROWS ( dFecha ), KEEPFILTERS ( dFecha[Fecha] <= Corte ) )
+			        VAR MetaMes = CALCULATE ( SUM ( fMetas[MetaVentas] ), REMOVEFILTERS ( dFecha ), dFecha[Fecha] = Mes )
+			        RETURN DIVIDE ( MetaMes * DiasSel, DiasMes )
+			    )
+		formatString: \$#,0.00
+		displayFolder: 03 Metas
+		lineageTag: 0f1061d8-dadb-4cba-aaa1-5e4bab1f1cb3
+
+	/// Meta prorrateada del nivel que corresponde al contexto. En blanco si se filtra por marca, modelo o producto (no hay metas a ese nivel).
+	measure Meta =
+			VAR Nivel = [Nivel Meta Aplicable]
+			RETURN
+			    IF ( ISFILTERED ( dProducto ), BLANK (),
+			        CALCULATE ( [Meta Prorrateada], fMetas[NivelMeta] = Nivel ) )
+		formatString: \$#,0.00
+		displayFolder: 03 Metas
+		lineageTag: a9696d54-b9cc-4a76-bf2c-8198b2aef003
+
+	/// Meta prorrateada del nivel Global de la empresa.
+	measure 'Meta Global' = CALCULATE ( [Meta Prorrateada], fMetas[NivelMeta] = "Global" )
+		formatString: \$#,0.00
+		displayFolder: 03 Metas
+		lineageTag: f59e4be9-fb0a-40eb-aa4d-47f9d4ed76a9
+
+	/// Meta completa (sin prorrateo) del mes de la fecha de corte, en el nivel del contexto.
+	measure 'Meta Mes Completo' =
+			VAR Nivel = [Nivel Meta Aplicable]
+			VAR Mes = DATE ( YEAR ( [Fecha Corte] ), MONTH ( [Fecha Corte] ), 1 )
+			RETURN CALCULATE ( SUM ( fMetas[MetaVentas] ), fMetas[NivelMeta] = Nivel, REMOVEFILTERS ( dFecha ), dFecha[Fecha] = Mes )
+		formatString: \$#,0.00
+		displayFolder: 03 Metas
+		lineageTag: 312553e2-c979-4e7f-abad-fea30e581e50
+
+	/// Venta neta / meta prorrateada del nivel aplicable.
+	measure 'Cumplimiento %' = DIVIDE ( [Venta Neta], [Meta] )
+		formatString: 0.00%
+		displayFolder: 03 Metas
+		lineageTag: e06cfe46-b291-4438-99eb-70a2c16ef7e8
+
+	/// Cumplimiento acumulado del año con la meta prorrateada a la fecha de corte.
+	measure 'Cumplimiento YTD %' = CALCULATE ( [Cumplimiento %], DATESYTD ( dFecha[Fecha] ) )
+		formatString: 0.00%
+		displayFolder: 03 Metas
+		lineageTag: 548dd52d-2830-400d-ba64-3a8ed7747739
+
+	/// Diferencia en USD entre la venta y la meta (negativo = falta).
+	measure 'Brecha vs Meta' = [Venta Neta] - [Meta]
+		formatString: \$#,0.00
+		displayFolder: 03 Metas
+		lineageTag: b7eb70cc-6461-4075-a3de-4a4887aa8f2d
+
+	/// Run-rate lineal por días calendario: venta del 01 al 15 de diciembre / 15 x 31.
+	measure 'Proyección Cierre Mes' =
+			VAR Corte = [Fecha Corte]
+			VAR Ini = DATE ( YEAR ( Corte ), MONTH ( Corte ), 1 )
+			VAR VentaMes = CALCULATE ( [Venta Neta], DATESBETWEEN ( dFecha[Fecha], Ini, Corte ) )
+			RETURN DIVIDE ( VentaMes, DAY ( Corte ) ) * DAY ( EOMONTH ( Corte, 0 ) )
+		formatString: \$#,0.00
+		displayFolder: 03 Metas
+		lineageTag: 09ca2a6c-e89c-4c59-a2a0-452830416f95
+
+	/// Proyección de cierre del mes de corte / meta completa de ese mes.
+	measure 'Cumplimiento Proyectado %' = DIVIDE ( [Proyección Cierre Mes], [Meta Mes Completo] )
+		formatString: 0.00%
+		displayFolder: 03 Metas
+		lineageTag: 05e4d7cc-52d2-4de3-8912-4801a5ff6125
+
+	/// Color de cumplimiento: verde >= 100%, amarillo 90-99.9%, rojo < 90%. Usar en formato condicional (Field value).
+	measure 'Semáforo Color' =
+			VAR c = [Cumplimiento %]
+			RETURN SWITCH ( TRUE (), ISBLANK ( c ), BLANK (), c >= 1, "#2E7D32", c >= 0.9, "#F9A825", "#C62828" )
+		displayFolder: 03 Metas
+		lineageTag: 04939912-cb95-43f5-928a-56128d214ce0
+
+	/// Color del cumplimiento YTD con los mismos umbrales del semáforo.
+	measure 'Semáforo Color YTD' =
+			VAR c = [Cumplimiento YTD %]
+			RETURN SWITCH ( TRUE (), ISBLANK ( c ), BLANK (), c >= 1, "#2E7D32", c >= 0.9, "#F9A825", "#C62828" )
+		displayFolder: 03 Metas
+		lineageTag: ac543811-374a-43cf-ab72-6a14b1687c1a
+
+	/// Porcentaje acumulado de venta para el Pareto de clientes. Responde a los filtros de la página.
+	measure 'Venta Acum % Cliente' =
+			VAR VentaCli = [Venta Neta]
+			VAR Tabla = ADDCOLUMNS ( ALLSELECTED ( dCliente[ClienteID] ), "@v", [Venta Neta] )
+			VAR Total = SUMX ( Tabla, [@v] )
+			VAR Acum = SUMX ( FILTER ( Tabla, [@v] >= VentaCli ), [@v] )
+			RETURN IF ( NOT ISBLANK ( VentaCli ), DIVIDE ( Acum, Total ) )
+		formatString: 0.00%
+		displayFolder: 04 Clientes
+		lineageTag: ccd53760-2add-41ac-9847-f2c114da6889
+
+	/// Clase ABC del cliente: A hasta el 80% acumulado, B hasta el 95%, C el resto. Dinámica con filtros.
+	measure 'Clase ABC' =
+			VAR VentaCli = [Venta Neta]
+			VAR Tabla = ADDCOLUMNS ( ALLSELECTED ( dCliente[ClienteID] ), "@v", [Venta Neta] )
+			VAR Total = SUMX ( Tabla, [@v] )
+			VAR AcumPrevio = SUMX ( FILTER ( Tabla, [@v] > VentaCli ), [@v] )
+			RETURN IF ( ISBLANK ( VentaCli ), BLANK (),
+			    SWITCH ( TRUE (), AcumPrevio < 0.8 * Total, "A", AcumPrevio < 0.95 * Total, "B", "C" ) )
+		displayFolder: 04 Clientes
+		lineageTag: ec955ed7-164a-46b1-a896-bbb75b7086e0
+
+	/// Cantidad de clientes que concentran el 80% de la venta (incluye al cliente que cruza el 80%).
+	measure 'Clientes 80%' =
+			VAR Tabla = ADDCOLUMNS ( VALUES ( dCliente[ClienteID] ), "@v", [Venta Neta] )
+			VAR Total = SUMX ( Tabla, [@v] )
+			RETURN
+			    COUNTROWS (
+			        FILTER ( Tabla,
+			            VAR v = [@v]
+			            RETURN v > 0 && SUMX ( FILTER ( Tabla, [@v] > v ), [@v] ) < 0.8 * Total ) )
+		formatString: #,0
+		displayFolder: 04 Clientes
+		lineageTag: 5854ab4a-fa91-4079-a4a0-e5ec3dfcfce7
+
+	/// Clientes con al menos una compra (cantidad > 0) en el periodo.
+	measure 'Clientes Activos' = CALCULATE ( DISTINCTCOUNT ( fVentas[ClienteID] ), fVentas[Cantidad] > 0 )
+		formatString: #,0
+		displayFolder: 04 Clientes
+		lineageTag: 4982722d-1640-4f43-9a5e-051714c27a24
+
+	/// Clientes que compran en el periodo y nunca antes (la data inicia en 2024).
+	measure 'Clientes Nuevos' =
+			VAR Ini = MIN ( dFecha[Fecha] )
+			VAR Periodo = CALCULATETABLE ( VALUES ( fVentas[ClienteID] ), fVentas[Cantidad] > 0 )
+			VAR Previos = CALCULATETABLE ( VALUES ( fVentas[ClienteID] ), fVentas[Cantidad] > 0, REMOVEFILTERS ( dFecha ), dFecha[Fecha] < Ini )
+			RETURN COUNTROWS ( EXCEPT ( Periodo, Previos ) )
+		formatString: #,0
+		displayFolder: 04 Clientes
+		lineageTag: 387674eb-6085-4238-8c44-2373749f228b
+
+	/// Clientes que compran en el periodo y ya habían comprado antes.
+	measure 'Clientes Recurrentes' =
+			VAR Ini = MIN ( dFecha[Fecha] )
+			VAR Periodo = CALCULATETABLE ( VALUES ( fVentas[ClienteID] ), fVentas[Cantidad] > 0 )
+			VAR Previos = CALCULATETABLE ( VALUES ( fVentas[ClienteID] ), fVentas[Cantidad] > 0, REMOVEFILTERS ( dFecha ), dFecha[Fecha] < Ini )
+			RETURN COUNTROWS ( INTERSECT ( Periodo, Previos ) )
+		formatString: #,0
+		displayFolder: 04 Clientes
+		lineageTag: 0231718a-2963-43c9-ae1d-3300b0d08168
+
+	/// Compró en 2024 y no tiene compras en los últimos 180 días a la fecha de corte (19/06/2025 al 15/12/2025).
+	measure 'Clientes Perdidos' =
+			VAR Corte = [Fecha Corte]
+			VAR Compro2024 = CALCULATETABLE ( VALUES ( fVentas[ClienteID] ), fVentas[Cantidad] > 0, REMOVEFILTERS ( dFecha ), dFecha[Año] = 2024 )
+			VAR Ult180 = CALCULATETABLE ( VALUES ( fVentas[ClienteID] ), fVentas[Cantidad] > 0, REMOVEFILTERS ( dFecha ), DATESBETWEEN ( dFecha[Fecha], Corte - 179, Corte ) )
+			RETURN COUNTROWS ( EXCEPT ( Compro2024, Ult180 ) ) + 0
+		formatString: #,0
+		displayFolder: 04 Clientes
+		lineageTag: 5af897b3-8f57-4a4e-9630-b2e32008d328
+
+	/// Etiqueta por cliente para listar los clientes perdidos en una tabla.
+	measure 'Es Cliente Perdido' = IF ( HASONEVALUE ( dCliente[ClienteID] ), IF ( [Clientes Perdidos] = 1, "Perdido", "Activo" ) )
+		displayFolder: 04 Clientes
+		lineageTag: abb62259-0f50-475e-af7e-ef31ad81fb7f
+
+	/// 1 - venta neta / venta bruta, sin devoluciones.
+	measure 'Descuento Ponderado %' = 1 - DIVIDE ( CALCULATE ( [Venta Neta], fVentas[Cantidad] > 0 ), CALCULATE ( [Venta Bruta], fVentas[Cantidad] > 0 ) )
+		formatString: 0.00%
+		displayFolder: 05 Descuentos
+		lineageTag: d3901853-8a01-4cca-917f-4d101b39bcb3
+
+	/// USD dejados de facturar por descuentos (sin devoluciones).
+	measure 'Monto Descuento' = CALCULATE ( [Venta Bruta] - [Venta Neta], fVentas[Cantidad] > 0 )
+		formatString: \$#,0.00
+		displayFolder: 05 Descuentos
+		lineageTag: 606cf07e-76cc-4a30-9c96-19ea0dc54bcd
+
+	/// Unidades vendidas valoradas al precio de lista base.
+	measure 'Venta a Precio Lista' = SUMX ( FILTER ( fVentas, fVentas[Cantidad] > 0 && NOT ISBLANK ( RELATED ( dProducto[PrecioListaBase] ) ) ), fVentas[Cantidad] * RELATED ( dProducto[PrecioListaBase] ) )
+		formatString: \$#,0.00
+		displayFolder: 05 Descuentos
+		lineageTag: ce04b3b9-82a1-4829-8f69-eb2f0a7fe5c4
+
+	/// Precio neto realizado frente al precio de lista base (negativo = se vende bajo lista).
+	measure 'Precio Realizado vs Lista %' =
+			VAR Neta = SUMX ( FILTER ( fVentas, fVentas[Cantidad] > 0 && NOT ISBLANK ( RELATED ( dProducto[PrecioListaBase] ) ) ), fVentas[VentaNeta] )
+			RETURN DIVIDE ( Neta, [Venta a Precio Lista] ) - 1
+		formatString: 0.00%
+		displayFolder: 05 Descuentos
+		lineageTag: ddd2930b-32bf-4a18-8513-4fe70a4e11c4
+
+	/// Margen que se tendría vendiendo al precio unitario sin descuento.
+	measure 'Margen % sin Descuento' =
+			VAR MontoDesc = CALCULATE ( [Monto Descuento], NOT ISBLANK ( fVentas[CostoUnitario] ) )
+			RETURN DIVIDE ( [Margen Bruto] + MontoDesc, [Venta con Costo] + MontoDesc )
+		formatString: 0.00%
+		displayFolder: 05 Descuentos
+		lineageTag: 8a73d587-84e2-4db9-ac43-233c9fd60b62
+
+	/// Puntos porcentuales de margen que se pierden por descuentos.
+	measure 'Impacto Descuento en Margen' = [Margen Bruto %] - [Margen % sin Descuento]
+		formatString: 0.00%
+		displayFolder: 05 Descuentos
+		lineageTag: 05b3da6f-4d5a-477e-8bfd-77da7c78dac4
+
+	/// Variación en USD vs el periodo comparable del año anterior.
+	measure 'Variación Venta AA' = [Venta Neta] - [Venta AA]
+		formatString: \$#,0.00
+		displayFolder: 06 Precio Volumen Mezcla
+		lineageTag: 0e3a2eed-7ea6-4702-9849-838547bf21a4
+
+	/// Efecto precio: cambio del precio neto por producto valorado con las unidades actuales (productos vendidos en ambos periodos).
+	measure 'Ef Precio' =
+			SUMX ( VALUES ( dProducto[ProductoID] ),
+			    VAR Q1 = [Unidades]
+			    VAR R1 = [Venta Neta]
+			    VAR Q0 = [Unidades AA]
+			    VAR R0 = [Venta AA]
+			    RETURN IF ( Q0 > 0 && Q1 > 0, Q1 * ( DIVIDE ( R1, Q1 ) - DIVIDE ( R0, Q0 ) ) ) )
+		formatString: \$#,0.00
+		displayFolder: 06 Precio Volumen Mezcla
+		lineageTag: 471cf122-8c66-4cfc-8d74-269c7fc796fd
+
+	/// Efecto volumen: cambio de unidades totales al precio promedio del año anterior.
+	measure 'Ef Volumen' = ( [Unidades] - [Unidades AA] ) * DIVIDE ( [Venta AA], [Unidades AA] )
+		formatString: \$#,0.00
+		displayFolder: 06 Precio Volumen Mezcla
+		lineageTag: ae2f3a8e-47c5-4299-865c-b33351b31635
+
+	/// Efecto mezcla: cambio por vender otra combinación de productos (incluye productos nuevos como P057).
+	measure 'Ef Mezcla' = [Variación Venta AA] - [Ef Precio] - [Ef Volumen]
+		formatString: \$#,0.00
+		displayFolder: 06 Precio Volumen Mezcla
+		lineageTag: 29ab76d2-96b6-4b8d-ab7b-21227d8f46ce
+
+	/// Filas recibidas en la hoja Ventas.
+	measure 'Filas Recibidas' = COUNTROWS ( Calidad_Ventas )
+		formatString: #,0
+		displayFolder: 07 Calidad
+		lineageTag: 80f1a38c-7074-4304-a465-530ac015d202
+
+	/// Filas cargadas al modelo (fVentas).
+	measure 'Filas Válidas' = CALCULATE ( COUNTROWS ( Calidad_Ventas ), Calidad_Ventas[Estado] = "Válida" )
+		formatString: #,0
+		displayFolder: 07 Calidad
+		lineageTag: 24b790e9-a112-4ca9-968d-1b2be6b2f610
+
+	/// Filas excluidas: duplicados, precio 0 y cantidades atípicas.
+	measure 'Filas Descartadas' = CALCULATE ( COUNTROWS ( Calidad_Ventas ), Calidad_Ventas[Estado] = "Descartada" )
+		formatString: #,0
+		displayFolder: 07 Calidad
+		lineageTag: 3bd2775e-a6ea-4ea2-bf82-d5d0fd99e884
+
+	/// Problemas detectados (una fila puede tener más de un problema).
+	measure 'Registros con Problema' = COUNTROWS ( CalidadProblemas )
+		formatString: #,0
+		displayFolder: 07 Calidad
+		lineageTag: 724cc2aa-af3c-4733-a883-94c5dc11a61e
+
+	/// Suma de VentaNeta tal como llegó.
+	measure 'Monto Recibido' = SUM ( Calidad_Ventas[VentaNeta] )
+		formatString: \$#,0.00
+		displayFolder: 07 Calidad
+		lineageTag: 581a3eac-d792-407b-a35c-636c092773eb
+
+	/// VentaNeta de las filas descartadas.
+	measure 'Monto Descartado' = CALCULATE ( SUM ( Calidad_Ventas[VentaNeta] ), Calidad_Ventas[Estado] = "Descartada" )
+		formatString: \$#,0.00
+		displayFolder: 07 Calidad
+		lineageTag: 2f1a6aa1-f2e0-403c-9a95-8ab04e0c6f4c
+
+	/// VentaNeta total cargada en fVentas.
+	measure 'Monto Válido Modelo' = CALCULATE ( [Venta Neta], REMOVEFILTERS () )
+		formatString: \$#,0.00
+		displayFolder: 07 Calidad
+		lineageTag: 6e969037-0d80-4167-bb1f-e5576b410b90
+
+	/// Total de control: recibido - descartado - cargado. Debe ser 0.
+	measure 'Diferencia Conciliación' = ROUND ( [Monto Recibido] - [Monto Descartado] - [Monto Válido Modelo], 2 )
+		formatString: \$#,0.00
+		displayFolder: 07 Calidad
+		lineageTag: 73003907-5169-477b-860e-cd40c98c2efc
+
+	/// Precio neto promedio por unidad vendida (sin devoluciones).
+	measure 'Precio Neto Unitario' = DIVIDE ( CALCULATE ( [Venta Neta], fVentas[Cantidad] > 0 ), CALCULATE ( [Unidades], fVentas[Cantidad] > 0 ) )
+		formatString: \$#,0.00
+		displayFolder: 08 Traslado de costos
+		lineageTag: d87777a5-8d33-4821-a536-c8528b6a84d1
+
+	/// Costo promedio por unidad vendida con costo vigente.
+	measure 'Costo Unitario Promedio' = DIVIDE ( CALCULATE ( [Costo], fVentas[Cantidad] > 0 ), CALCULATE ( [Unidades], fVentas[Cantidad] > 0, NOT ISBLANK ( fVentas[CostoUnitario] ) ) )
+		formatString: \$#,0.00
+		displayFolder: 08 Traslado de costos
+		lineageTag: 1994ebb7-dd3e-483a-9ff3-532dbcf948e2
+
+	/// Cambio del precio neto unitario del 2do vs el 1er semestre del año en contexto.
+	measure 'Var % Precio S2 vs S1' =
+			VAR S1 = CALCULATE ( [Precio Neto Unitario], dFecha[Semestre] = "S1" )
+			VAR S2 = CALCULATE ( [Precio Neto Unitario], dFecha[Semestre] = "S2" )
+			RETURN DIVIDE ( S2 - S1, S1 )
+		formatString: 0.00%
+		displayFolder: 08 Traslado de costos
+		lineageTag: 774efcaa-b547-47e9-8f85-ce266a92ed69
+
+	/// Cambio del costo unitario del 2do vs el 1er semestre del año en contexto.
+	measure 'Var % Costo S2 vs S1' =
+			VAR S1 = CALCULATE ( [Costo Unitario Promedio], dFecha[Semestre] = "S1" )
+			VAR S2 = CALCULATE ( [Costo Unitario Promedio], dFecha[Semestre] = "S2" )
+			RETURN DIVIDE ( S2 - S1, S1 )
+		formatString: 0.00%
+		displayFolder: 08 Traslado de costos
+		lineageTag: e9858093-bfaf-44dd-bf00-e79753d93ec6
+
+	/// Qué parte del aumento de costo se trasladó al precio. Menos de 100% = el margen absorbe el aumento.
+	measure '% Traslado' = DIVIDE ( [Var % Precio S2 vs S1], [Var % Costo S2 vs S1] )
+		formatString: 0.0%
+		displayFolder: 08 Traslado de costos
+		lineageTag: 3a46c6b4-95d3-435d-ba55-e3f90e9f4d32
+
+	/// Valor de cada paso del puente de variación; en el total devuelve la venta del periodo actual.
+	measure 'Valor PVM' =
+			SWITCH ( SELECTEDVALUE ( PasosPVM[Paso] ),
+			    "Venta 2024 comparable", [Venta AA],
+			    "Efecto precio", [Ef Precio],
+			    "Efecto volumen", [Ef Volumen],
+			    "Efecto mezcla", [Ef Mezcla],
+			    [Venta Neta] )
+		formatString: \$#,0.00
+		displayFolder: 06 Precio Volumen Mezcla
+		lineageTag: 38eced32-df00-4eae-b9a7-61e5fd9c992f
+
+	column Columna
+		isHidden
+		lineageTag: d33416d9-dba5-46c2-bc17-1937b7860390
+		isNameInferred
+		sourceColumn: [Columna]
+
+	partition _Medidas = calculated
+		mode: import
+		source = ROW ( "Columna", BLANK () )
+

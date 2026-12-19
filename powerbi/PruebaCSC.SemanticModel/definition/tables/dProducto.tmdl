@@ -1,0 +1,76 @@
+/// Catálogo de productos. Incluye P057 (TCL QM8 65") como producto provisional porque aparece en ventas pero no en el catálogo.
+table dProducto
+	lineageTag: d35d7cde-cf1a-442a-a2ae-044bfb7cf9d1
+
+	column ProductoID
+		dataType: string
+		isHidden
+		lineageTag: 20e791fc-929d-4152-b864-c3d2ee04e4a6
+		sourceColumn: ProductoID
+
+	column SKU
+		dataType: string
+		lineageTag: b69cca58-a822-4874-a0e6-15550cc92b22
+		sourceColumn: SKU
+
+	column Categoria
+		dataType: string
+		lineageTag: 906dfc07-5be9-4aa7-a00c-f7d300c29fdf
+		sourceColumn: Categoria
+
+	column Marca
+		dataType: string
+		lineageTag: ad8aedc9-367b-46a4-ad2b-8720b66f7e97
+		sourceColumn: Marca
+
+	column Modelo
+		dataType: string
+		lineageTag: f2abdc77-0620-401f-a675-841bf9ce4bc5
+		sourceColumn: Modelo
+
+	column Tamano
+		dataType: string
+		lineageTag: 5d373aac-31b4-4049-9ec6-98063f120657
+		sourceColumn: Tamano
+		sortByColumn: TamanoPulgadas
+
+	column LineaNegocio
+		dataType: string
+		isHidden
+		lineageTag: 7184fdfb-58ab-44f2-922f-815086eca6d6
+		sourceColumn: LineaNegocio
+
+	column PrecioListaBase
+		dataType: decimal
+		formatString: \$#,0.00
+		lineageTag: dc9f8e9a-c9ef-436d-8fa9-ee3c981dac9f
+		summarizeBy: none
+		sourceColumn: PrecioListaBase
+
+	column EsProvisional
+		dataType: boolean
+		lineageTag: affeefd3-bcf6-49bc-9897-e636ab0aa8b4
+		sourceColumn: EsProvisional
+
+	column TamanoPulgadas
+		dataType: int64
+		isHidden
+		lineageTag: 5587b3a7-44d9-4436-8b8d-e15b8668c785
+		summarizeBy: none
+		sourceColumn: TamanoPulgadas
+
+	partition dProducto = m
+		mode: import
+		source =
+				let
+				    Origen = Excel.Workbook(File.Contents(RutaArchivo), null, true),
+				    Enc = Table.PromoteHeaders(Origen{[Item = "Productos", Kind = "Sheet"]}[Data], [PromoteAllScalars = true]),
+				    Limpio = Table.TransformColumns(Enc, {{"ProductoID", each Text.Upper(Text.Trim(_)), type text}}),
+				    Flag = Table.AddColumn(Limpio, "EsProvisional", each false, type logical),
+				    P057 = #table(Table.ColumnNames(Flag), {{"P057", "TV-TCL-QM8-65", "Televisor", "TCL", "QM8", "65""", "Premium", null, true}}),
+				    Union = Table.Combine({Flag, P057}),
+				    Tipos = Table.TransformColumnTypes(Union, {{"SKU", type text}, {"Categoria", type text}, {"Marca", type text}, {"Modelo", type text}, {"Tamano", type text}, {"LineaNegocio", type text}, {"PrecioListaBase", Currency.Type}, {"EsProvisional", type logical}}),
+				    TamNum = Table.AddColumn(Tipos, "TamanoPulgadas", each Number.From(Text.Remove([Tamano], """")), Int64.Type)
+				in
+				    TamNum
+

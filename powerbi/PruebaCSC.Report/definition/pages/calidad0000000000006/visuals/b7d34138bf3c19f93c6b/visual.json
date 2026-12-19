@@ -1,0 +1,60 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "b7d34138bf3c19f93c6b",
+  "position": {
+    "x": 48.0,
+    "y": 166,
+    "z": 2000,
+    "height": 140,
+    "width": 284.0,
+    "tabOrder": 2000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "drillFilterOtherVisuals": true,
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Filas Recibidas"
+                }
+              },
+              "queryRef": "_Medidas.Filas Recibidas",
+              "nativeQueryRef": "Filas Recibidas"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Filas recibidas'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

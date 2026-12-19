@@ -1,0 +1,26 @@
+/// Líneas de negocio (Premium, Mainstream, Economica). Filtra ventas (vía dProducto) y metas. Usar siempre esta tabla para filtrar por línea.
+table dLinea
+	lineageTag: a85a5558-0480-4be6-8e32-1bfedb2d0ba2
+
+	column LineaNegocio
+		dataType: string
+		lineageTag: da130597-dae1-4a63-85e2-315c339fd511
+		sourceColumn: LineaNegocio
+		sortByColumn: OrdenLinea
+
+	column OrdenLinea
+		dataType: int64
+		isHidden
+		lineageTag: ea7536ec-3a2f-40db-a93c-d2782d54025b
+		summarizeBy: none
+		sourceColumn: OrdenLinea
+
+	partition dLinea = m
+		mode: import
+		source =
+				let
+				    Fuente = Table.Distinct(Table.SelectColumns(dProducto, {"LineaNegocio"})),
+				    Orden = Table.AddColumn(Fuente, "OrdenLinea", each if [LineaNegocio] = "Premium" then 1 else if [LineaNegocio] = "Mainstream" then 2 else 3, Int64.Type)
+				in
+				    Orden
+

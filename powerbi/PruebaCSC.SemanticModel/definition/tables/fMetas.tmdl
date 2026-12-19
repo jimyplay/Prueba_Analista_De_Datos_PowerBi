@@ -1,0 +1,49 @@
+/// Metas mensuales de venta en 4 niveles no aditivos: Global, Línea de negocio, Vendedor y Vendedor + Línea. Nunca sumar niveles distintos.
+table fMetas
+	lineageTag: 808c31a3-ed7a-4de1-96c1-8897d633cc56
+
+	column MesFecha
+		dataType: dateTime
+		isHidden
+		formatString: dd/mm/yyyy
+		lineageTag: f3e525bc-fe24-4989-b377-17b6d2832911
+		sourceColumn: MesFecha
+
+	column NivelMeta
+		dataType: string
+		lineageTag: 61372332-4032-4611-a7a7-ad8b1f4eb33f
+		sourceColumn: NivelMeta
+
+	column VendedorID
+		dataType: string
+		isHidden
+		lineageTag: dcb24e87-4bfd-4126-8226-2dba7d2a561a
+		sourceColumn: VendedorID
+
+	column LineaNegocioMeta
+		dataType: string
+		isHidden
+		lineageTag: 11078d7f-c3dd-4cfa-912a-5b35c37e533f
+		sourceColumn: LineaNegocioMeta
+
+	column MetaVentas
+		dataType: decimal
+		isHidden
+		formatString: \$#,0.00
+		lineageTag: 5d66746c-0f48-4dd5-9567-0b909079d000
+		sourceColumn: MetaVentas
+
+	partition fMetas = m
+		mode: import
+		source =
+				let
+				    Origen = Excel.Workbook(File.Contents(RutaArchivo), null, true),
+				    Enc = Table.PromoteHeaders(Origen{[Item = "Metas", Kind = "Sheet"]}[Data], [PromoteAllScalars = true]),
+				    Txt = Table.TransformColumnTypes(Enc, {{"Mes", type text}, {"NivelMeta", type text}, {"ResponsableID", type text}, {"LineaNegocio", type text}, {"MetaVentas", Currency.Type}}),
+				    MesFecha = Table.AddColumn(Txt, "MesFecha", each #date(Number.From(Text.Start([Mes], 4)), Number.From(Text.End([Mes], 2)), 1), type date),
+				    Vend = Table.AddColumn(MesFecha, "VendedorID", each if [ResponsableID] = "GLOBAL" then null else [ResponsableID], type nullable text),
+				    Lin = Table.AddColumn(Vend, "LineaNegocioMeta", each if [LineaNegocio] = "GLOBAL" then null else [LineaNegocio], type nullable text),
+				    Sel = Table.SelectColumns(Lin, {"MesFecha", "NivelMeta", "VendedorID", "LineaNegocioMeta", "MetaVentas"})
+				in
+				    Sel
+

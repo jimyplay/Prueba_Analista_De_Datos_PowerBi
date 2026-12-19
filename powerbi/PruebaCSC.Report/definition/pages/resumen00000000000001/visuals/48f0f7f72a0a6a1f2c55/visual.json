@@ -1,0 +1,60 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "48f0f7f72a0a6a1f2c55",
+  "position": {
+    "x": 1526.4,
+    "y": 166,
+    "z": 8000,
+    "height": 140,
+    "width": 345.6,
+    "tabOrder": 8000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "drillFilterOtherVisuals": true,
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Proyección Cierre Mes"
+                }
+              },
+              "queryRef": "_Medidas.Proyección Cierre Mes",
+              "nativeQueryRef": "Proyección Cierre Mes"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Proyección cierre dic-2025'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

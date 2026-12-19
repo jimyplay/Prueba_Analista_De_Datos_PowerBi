@@ -1,0 +1,159 @@
+/// Todas las filas recibidas de Ventas con su estado (Válida/Descartada), motivo de descarte y marcas de corrección. Base de la página de calidad y del total de control.
+table Calidad_Ventas
+	lineageTag: d6b70472-0ea2-47ab-916f-708f66b55e11
+
+	column Factura
+		dataType: string
+		lineageTag: c839a693-9cc9-4947-ad93-c2edd1b0ab3a
+		sourceColumn: Factura
+
+	column LineaFactura
+		dataType: int64
+		lineageTag: 8acf5dbd-61ba-4ac7-8dab-f0e59be8fb5b
+		summarizeBy: none
+		sourceColumn: LineaFactura
+
+	column FilaOrigen
+		dataType: int64
+		lineageTag: 736250ac-ef9b-4eeb-b4b8-95adca6fa834
+		summarizeBy: none
+		sourceColumn: FilaOrigen
+
+	column FechaLimpia
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 40a81cbc-c9c5-4f4e-8017-568e6bb3f8c3
+		sourceColumn: FechaLimpia
+
+	column ClienteID
+		dataType: string
+		lineageTag: a9be265e-4b25-49fd-9720-adc71c6d6998
+		sourceColumn: ClienteID
+
+	column Cliente
+		dataType: string
+		lineageTag: df95c1e5-000c-4a75-944f-ee921e8e2431
+		sourceColumn: Cliente
+
+	column SegmentoCliente
+		dataType: string
+		lineageTag: dea47013-8224-459c-989d-318540d24461
+		sourceColumn: SegmentoCliente
+
+	column Ciudad
+		dataType: string
+		lineageTag: 8b351d8b-933f-49ed-8b84-3c0bdb4e1baf
+		sourceColumn: Ciudad
+
+	column VendedorID
+		dataType: string
+		lineageTag: 571990c7-d5a1-4823-97cd-2a90905a342f
+		sourceColumn: VendedorID
+
+	column Vendedor
+		dataType: string
+		lineageTag: bd486bc7-5d50-4437-bfaf-d1cbb972c409
+		sourceColumn: Vendedor
+
+	column ProductoID
+		dataType: string
+		lineageTag: bc367347-8f40-4ea7-9de5-760ee04daf52
+		sourceColumn: ProductoID
+
+	column SKU
+		dataType: string
+		lineageTag: b9ca58b7-feb6-415b-b8b9-7d548bcd1025
+		sourceColumn: SKU
+
+	column Marca
+		dataType: string
+		lineageTag: d13b0550-73f7-494a-9b07-bf42be428b5f
+		sourceColumn: Marca
+
+	column Modelo
+		dataType: string
+		lineageTag: ef7cdc91-c12b-4261-b901-adf4f55a01e9
+		sourceColumn: Modelo
+
+	column Tamano
+		dataType: string
+		lineageTag: 967e89c8-ed57-4382-bae7-244a4537dbb8
+		sourceColumn: Tamano
+
+	column LineaNegocio
+		dataType: string
+		lineageTag: f217ef52-d3ae-4dad-a286-13e8e8e55f18
+		sourceColumn: LineaNegocio
+
+	column Cantidad
+		dataType: int64
+		lineageTag: 2e4da5cc-61c9-430d-8085-b75fdc444637
+		sourceColumn: Cantidad
+
+	column PrecioUnitario
+		dataType: double
+		lineageTag: 5cf6f691-3300-4892-9207-4df632568ff9
+		summarizeBy: none
+		sourceColumn: PrecioUnitario
+
+	column DescuentoPct
+		dataType: double
+		lineageTag: 8f640eee-ae72-468f-96cd-88d819161025
+		summarizeBy: none
+		sourceColumn: DescuentoPct
+
+	column VentaNeta
+		dataType: double
+		formatString: \$#,0.00
+		lineageTag: c9b84606-ea1f-4e4f-9980-43f28ec18a8e
+		sourceColumn: VentaNeta
+
+	column Corr_FechaTexto
+		dataType: boolean
+		lineageTag: 6e74a8ca-0f56-49ba-8c55-293676fb593b
+		sourceColumn: Corr_FechaTexto
+
+	column Corr_ClienteID
+		dataType: boolean
+		lineageTag: 87ae0d90-52e3-4d9b-8ce6-6731e57d2e72
+		sourceColumn: Corr_ClienteID
+
+	column Ocurrencia
+		dataType: int64
+		lineageTag: c5fe5655-579b-4a2b-af07-64f7e6350819
+		summarizeBy: none
+		sourceColumn: Ocurrencia
+
+	column MotivoDescarte
+		dataType: string
+		lineageTag: e36c723b-815d-4938-aa29-5e7858b66f4c
+		sourceColumn: MotivoDescarte
+
+	column Estado
+		dataType: string
+		lineageTag: 332503c3-5060-4466-bcc5-f59430219aa7
+		sourceColumn: Estado
+
+	partition Calidad_Ventas = m
+		mode: import
+		source =
+				let
+				    Origen = Excel.Workbook(File.Contents(RutaArchivo), null, true),
+				    Hoja = Origen{[Item = "Ventas", Kind = "Sheet"]}[Data],
+				    Enc = Table.PromoteHeaders(Hoja, [PromoteAllScalars = true]),
+				    Indice = Table.AddIndexColumn(Enc, "FilaOrigen", 2, 1, Int64.Type),
+				    FlagFecha = Table.AddColumn(Indice, "Corr_FechaTexto", each Value.Is([Fecha], type text), type logical),
+				    // Texto dd/mm/aaaa se arma manualmente; cualquier otro tipo (datetime, date o número serial de Excel) con Date.From
+				    Fecha = Table.AddColumn(FlagFecha, "FechaLimpia", each if Value.Is([Fecha], type text) then #date(Number.From(Text.End(Text.Trim([Fecha]), 4)), Number.From(Text.Middle(Text.Trim([Fecha]), 3, 2)), Number.From(Text.Start(Text.Trim([Fecha]), 2))) else Date.From([Fecha]), type date),
+				    SinFechaOrig = Table.RemoveColumns(Fecha, {"Fecha"}),
+				    FlagID = Table.AddColumn(SinFechaOrig, "Corr_ClienteID", each [ClienteID] <> Text.Upper(Text.Trim([ClienteID])), type logical),
+				    IDs = Table.TransformColumns(FlagID, {{"ClienteID", each Text.Upper(Text.Trim(_)), type text}, {"VendedorID", each Text.Upper(Text.Trim(_)), type text}, {"ProductoID", each Text.Upper(Text.Trim(_)), type text}}),
+				    Num = Table.TransformColumnTypes(IDs, {{"Factura", type text}, {"LineaFactura", Int64.Type}, {"Cliente", type text}, {"SegmentoCliente", type text}, {"Ciudad", type text}, {"Vendedor", type text}, {"SKU", type text}, {"Marca", type text}, {"Modelo", type text}, {"Tamano", type text}, {"LineaNegocio", type text}, {"Cantidad", Int64.Type}, {"PrecioUnitario", type number}, {"DescuentoPct", type number}, {"VentaNeta", type number}}),
+				    Grupo = Table.Group(Num, {"Factura", "LineaFactura"}, {{"T", each Table.AddIndexColumn(Table.Sort(_, {{"FilaOrigen", Order.Ascending}}), "Ocurrencia", 1, 1, Int64.Type), type table}}),
+				    Exp = Table.ExpandTableColumn(Grupo, "T", List.Difference(Table.ColumnNames(Num), {"Factura", "LineaFactura"}) & {"Ocurrencia"}),
+				    Motivo = Table.AddColumn(Exp, "MotivoDescarte", each if [Ocurrencia] > 1 then "Duplicado Factura + Línea" else if [PrecioUnitario] = 0 then "Precio unitario 0 (no es venta real)" else if [Cantidad] > 100 then "Cantidad atípica (> 100 u.)" else null, type nullable text),
+				    Estado = Table.AddColumn(Motivo, "Estado", each if [MotivoDescarte] = null then "Válida" else "Descartada", type text),
+				    Orden = Table.Sort(Estado, {{"FilaOrigen", Order.Ascending}})
+				in
+				    Orden
+

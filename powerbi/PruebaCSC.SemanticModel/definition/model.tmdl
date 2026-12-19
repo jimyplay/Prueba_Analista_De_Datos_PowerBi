@@ -1,0 +1,34 @@
+/// Modelo de ventas B2B de televisores (01/01/2024 al 15/12/2025). Instrucciones para la IA: la fecha de corte es 15/12/2025. Compara años siempre con [Venta AA] o [Venta YTD AA] (periodo 01/01-15/12). Para metas usa [Meta]: elige el nivel según el contexto y nunca sumes niveles distintos de fMetas. El margen solo considera líneas con costo ([Venta con Costo]). Las devoluciones son venta negativa. Filtra por línea con dLinea, no con dProducto. Las filas descartadas están en Calidad_Ventas y no forman parte de fVentas. No inventes cifras: valida contra las medidas existentes.
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: es-419
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 1
+
+annotation PBI_ProTooling = ["MCP-PBIModeling","DevMode"]
+
+ref table Costos
+ref table dProducto
+ref table dCliente
+ref table dVendedor
+ref table dLinea
+ref table fMetas
+ref table Seguridad
+ref table Calidad_Ventas
+ref table CalidadProblemas
+ref table fVentas
+ref table dFecha
+ref table _Medidas
+ref table 'Selector Métrica'
+ref table PasosPVM
+
+ref role Gerencia
+ref role Vendedor
+
+ref cultureInfo en-US
+

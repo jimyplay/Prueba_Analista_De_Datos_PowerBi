@@ -1,0 +1,60 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "449208a5d047d377b29a",
+  "position": {
+    "x": 1156.8,
+    "y": 166,
+    "z": 7000,
+    "height": 140,
+    "width": 345.6,
+    "tabOrder": 7000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "drillFilterOtherVisuals": true,
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Brecha vs Meta"
+                }
+              },
+              "queryRef": "_Medidas.Brecha vs Meta",
+              "nativeQueryRef": "Brecha vs Meta"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Brecha vs meta'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "12302d467a2cf88c671c",
+  "position": {
+    "x": 787.2,
+    "y": 166,
+    "z": 6000,
+    "height": 140,
+    "width": 345.6,
+    "tabOrder": 6000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "drillFilterOtherVisuals": true,
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Descuento Ponderado %"
+                }
+              },
+              "queryRef": "_Medidas.Descuento Ponderado %",
+              "nativeQueryRef": "Descuento Ponderado %"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Descuento ponderado'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

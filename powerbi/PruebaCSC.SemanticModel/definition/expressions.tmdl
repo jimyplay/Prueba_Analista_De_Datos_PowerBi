@@ -1,0 +1,4 @@
+/// Ruta completa del Excel de la prueba (fuente de todas las tablas).
+expression RutaArchivo = "C:\Users\ADMIN\Downloads\Proyecto PowerBi Octavio\prueba_analista_datos_powerbi_IA_v2_Participante.xlsx" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 747aa150-bec8-4266-ba5b-9056e1150a91
+

@@ -1,0 +1,6 @@
+/// Ve toda la información.
+role Gerencia
+	modelPermission: read
+
+	annotation PBI_Id = 4765e0d48bf44e4898f3e6f02c6ec690
+

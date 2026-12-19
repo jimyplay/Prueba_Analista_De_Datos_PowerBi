@@ -1,0 +1,103 @@
+/// Hechos de venta válidos (sin duplicados, sin precio 0, sin atípicos) con el costo unitario vigente en la fecha de cada venta. Devoluciones como cantidad y venta negativas.
+table fVentas
+	lineageTag: 96a7ae3d-92fc-4352-b7fa-1c50a0151c06
+
+	column FilaOrigen
+		dataType: int64
+		isHidden
+		lineageTag: f91bd703-3159-4b05-bf99-2b13b6f21a7f
+		summarizeBy: none
+		sourceColumn: FilaOrigen
+
+	column Fecha
+		dataType: dateTime
+		isHidden
+		formatString: dd/mm/yyyy
+		lineageTag: 429dca93-8d52-48d0-9978-f04e210e0196
+		sourceColumn: Fecha
+
+	column Factura
+		dataType: string
+		lineageTag: 408cc8a2-bef7-4cf3-8c72-47ce4ed7c283
+		sourceColumn: Factura
+
+	column LineaFactura
+		dataType: int64
+		lineageTag: bf522bc6-6698-44cb-9bfc-5aae4a600b30
+		summarizeBy: none
+		sourceColumn: LineaFactura
+
+	column ClienteID
+		dataType: string
+		isHidden
+		lineageTag: b9147a8c-21cd-43ae-9f42-a0fb22ee3e17
+		sourceColumn: ClienteID
+
+	column VendedorID
+		dataType: string
+		isHidden
+		lineageTag: e88c842a-3913-4c95-a823-afa28e9ef7fa
+		sourceColumn: VendedorID
+
+	column ProductoID
+		dataType: string
+		isHidden
+		lineageTag: 60dee611-fe2b-4d21-a5bf-e9afdbf0d6d5
+		sourceColumn: ProductoID
+
+	column Cantidad
+		dataType: int64
+		isHidden
+		lineageTag: 9bd17a51-1a63-4ade-b2ee-cb146f8339c8
+		sourceColumn: Cantidad
+
+	column PrecioUnitario
+		dataType: decimal
+		isHidden
+		formatString: \$#,0.00
+		lineageTag: 9f8a2d20-3392-47be-9e41-2749569e6fdd
+		summarizeBy: none
+		sourceColumn: PrecioUnitario
+
+	column DescuentoPct
+		dataType: double
+		isHidden
+		formatString: 0%
+		lineageTag: 82b40808-ec47-4aff-801e-3e42d3c1d31b
+		summarizeBy: none
+		sourceColumn: DescuentoPct
+
+	column VentaNeta
+		dataType: decimal
+		isHidden
+		formatString: \$#,0.00
+		lineageTag: a212cb81-a073-4fac-9080-6032b9c422b8
+		sourceColumn: VentaNeta
+
+	column CostoUnitario
+		dataType: decimal
+		isHidden
+		formatString: \$#,0.00
+		lineageTag: 1bbbb26c-58da-40c1-bfae-4ea7ce50ce63
+		summarizeBy: none
+		sourceColumn: CostoUnitario
+
+	column TipoMovimiento
+		dataType: string
+		lineageTag: 69f9fc4e-9976-4354-a268-7ceffc9011d8
+		sourceColumn: TipoMovimiento
+
+	partition fVentas = m
+		mode: import
+		source =
+				let
+				    Validas = Table.SelectRows(Calidad_Ventas, each [Estado] = "Válida"),
+				    Sel = Table.SelectColumns(Validas, {"FilaOrigen", "FechaLimpia", "Factura", "LineaFactura", "ClienteID", "VendedorID", "ProductoID", "Cantidad", "PrecioUnitario", "DescuentoPct", "VentaNeta"}),
+				    Ren = Table.RenameColumns(Sel, {{"FechaLimpia", "Fecha"}}),
+				    CostosBuf = Table.Buffer(Costos),
+				    Costo = Table.AddColumn(Ren, "CostoUnitario", each let p = [ProductoID], d = [Fecha], f = Table.SelectRows(CostosBuf, (r) => r[ProductoID] = p and r[VigenciaDesde] <= d and r[VigenciaHastaAjustada] >= d) in if Table.IsEmpty(f) then null else f{0}[CostoUnitario], Currency.Type),
+				    Tipo = Table.AddColumn(Costo, "TipoMovimiento", each if [Cantidad] < 0 then "Devolución" else "Venta", type text),
+				    Tipos = Table.TransformColumnTypes(Tipo, {{"Fecha", type date}, {"PrecioUnitario", Currency.Type}, {"VentaNeta", Currency.Type}, {"DescuentoPct", type number}})
+				in
+				    Tipos
+

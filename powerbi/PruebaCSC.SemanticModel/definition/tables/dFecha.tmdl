@@ -1,0 +1,81 @@
+/// Calendario 01/01/2024 al 31/12/2025. EnPeriodoComparable marca los días hasta el 15/12 de cada año (fecha de corte) para comparar periodos equivalentes.
+table dFecha
+	lineageTag: 5559f8f1-685e-4880-a62b-f971caf0776a
+	dataCategory: Time
+
+	column Fecha
+		isUnique
+		formatString: dd/mm/yyyy
+		lineageTag: 57cb6be6-cdea-4fbb-b60a-0c58e1200aa4
+		isNameInferred
+		sourceColumn: [Fecha]
+
+	column Año
+		lineageTag: 4d32d04e-1a6c-4edc-8beb-263a524598ac
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Año]
+
+	column MesNum
+		isHidden
+		lineageTag: f06acbaf-2e10-4acb-b7a0-6915f6bdd87c
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [MesNum]
+
+	column Mes
+		lineageTag: 54d58b73-3321-423e-8bbc-42faeb858f2e
+		isNameInferred
+		sourceColumn: [Mes]
+		sortByColumn: MesNum
+
+	column AñoMes
+		lineageTag: 4718a739-e048-4394-915b-bff9d1424fec
+		isNameInferred
+		sourceColumn: [AñoMes]
+
+	column MesInicio
+		isHidden
+		formatString: mmm yyyy
+		lineageTag: e5b60027-52a3-494f-934f-6102f0652920
+		isNameInferred
+		sourceColumn: [MesInicio]
+
+	column Trimestre
+		lineageTag: b18fec83-6e5e-49d0-88ae-64ca88722980
+		isNameInferred
+		sourceColumn: [Trimestre]
+
+	column Semestre
+		lineageTag: 6c6ebc11-31d5-4676-b80c-437c5ef4af1c
+		isNameInferred
+		sourceColumn: [Semestre]
+
+	column EnPeriodoComparable
+		lineageTag: 5ce1e011-3f15-4e23-aa3f-5e1e98ef952b
+		isNameInferred
+		sourceColumn: [EnPeriodoComparable]
+
+	column HastaCorte
+		lineageTag: f67b66e6-3900-467d-b796-cfd0fe53e176
+		isNameInferred
+		sourceColumn: [HastaCorte]
+
+	partition dFecha = calculated
+		mode: import
+		source =
+				VAR Corte = DATE ( 2025, 12, 15 )
+				RETURN
+				    ADDCOLUMNS (
+				        SELECTCOLUMNS ( CALENDAR ( DATE ( 2024, 1, 1 ), DATE ( 2025, 12, 31 ) ), "Fecha", [Date] ),
+				        "Año", YEAR ( [Fecha] ),
+				        "MesNum", MONTH ( [Fecha] ),
+				        "Mes", FORMAT ( [Fecha], "mmm" ),
+				        "AñoMes", FORMAT ( [Fecha], "yyyy-mm" ),
+				        "MesInicio", DATE ( YEAR ( [Fecha] ), MONTH ( [Fecha] ), 1 ),
+				        "Trimestre", "T" & QUARTER ( [Fecha] ),
+				        "Semestre", IF ( MONTH ( [Fecha] ) <= 6, "S1", "S2" ),
+				        "EnPeriodoComparable", [Fecha] <= DATE ( YEAR ( [Fecha] ), MONTH ( Corte ), DAY ( Corte ) ),
+				        "HastaCorte", [Fecha] <= Corte
+				    )
+

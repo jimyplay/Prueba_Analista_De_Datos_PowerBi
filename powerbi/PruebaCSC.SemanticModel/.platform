@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "PruebaCSC"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "40295114-b704-4a18-b894-23cefa9ed0fe"
+  }
+}

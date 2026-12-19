@@ -1,0 +1,44 @@
+table 'Selector Métrica'
+	lineageTag: bea1c0ae-5ae4-49f8-bb91-6c76a83439c9
+
+	column 'Selector Métrica Order'
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: cadcd98f-c139-4a46-9206-b66f9cd837c5
+		summarizeBy: sum
+		sourceColumn: [Value3]
+
+	column 'Selector Métrica Fields'
+		dataType: string
+		isHidden
+		lineageTag: a6ff153b-a166-4483-8d83-ab1ee9b0e18e
+		summarizeBy: none
+		sourceColumn: [Value2]
+		sortByColumn: 'Selector Métrica Order'
+
+		extendedProperty ParameterMetadata =
+				{
+				  "version": 3,
+				  "kind": 2
+				}
+
+	column 'Selector Métrica'
+		dataType: string
+		lineageTag: 9cab5a03-bec7-4e4b-a8c2-0226d8ab2bb7
+		summarizeBy: none
+		sourceColumn: [Value1]
+		sortByColumn: 'Selector Métrica Order'
+
+		relatedColumnDetails
+			groupByColumn: 'Selector Métrica Fields'
+
+	partition 'Selector Métrica' = calculated
+		mode: import
+		source =
+				{
+				    ("Monto", NAMEOF('_Medidas'[Venta Neta]), 0),
+				    ("Unidades", NAMEOF('_Medidas'[Unidades]), 1),
+				    ("Margen", NAMEOF('_Medidas'[Margen Bruto]), 2)
+				}
+

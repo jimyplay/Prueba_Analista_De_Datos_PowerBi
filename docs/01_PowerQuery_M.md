@@ -61,10 +61,11 @@ let
     Indice = Table.AddIndexColumn(Enc, "FilaOrigen", 2, 1, Int64.Type),
     // Fechas mixtas: datetime de Excel o texto dd/mm/aaaa
     FlagFecha = Table.AddColumn(Indice, "Corr_FechaTexto", each Value.Is([Fecha], type text), type logical),
+    // Texto dd/mm/aaaa se arma a mano; cualquier otro tipo (datetime, date o serial de Excel) con Date.From
     Fecha = Table.AddColumn(FlagFecha, "FechaLimpia", each
-        if Value.Is([Fecha], type datetime) then Date.From([Fecha])
-        else if Value.Is([Fecha], type date) then [Fecha]
-        else Date.FromText(Text.Trim(Text.From([Fecha])), [Format = "dd/MM/yyyy"]), type date),
+        if Value.Is([Fecha], type text)
+        then #date(Number.From(Text.End(Text.Trim([Fecha]), 4)), Number.From(Text.Middle(Text.Trim([Fecha]), 3, 2)), Number.From(Text.Start(Text.Trim([Fecha]), 2)))
+        else Date.From([Fecha]), type date),
     FlagID = Table.AddColumn(Fecha, "Corr_ClienteID", each [ClienteID] <> Text.Upper(Text.Trim([ClienteID])), type logical),
     IDs = Table.TransformColumns(FlagID, {{"ClienteID", each Text.Upper(Text.Trim(_)), type text},
           {"VendedorID", each Text.Upper(Text.Trim(_)), type text}, {"ProductoID", each Text.Upper(Text.Trim(_)), type text}}),
@@ -163,6 +164,8 @@ let
 in
     TamNum
 ```
+> Nota: la versión final implementada por MCP está en `powerbi/PruebaCSC.SemanticModel` (TMDL); ese es el código vigente.
+
 > En el modelo: ordenar `Tamano` por `TamanoPulgadas` (**Column tools > Sort by column**).
 
 ## dVendedor

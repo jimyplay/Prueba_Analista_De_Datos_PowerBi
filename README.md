@@ -5,12 +5,17 @@ Modelo semántico y dashboard en Power BI para analizar ventas, rentabilidad y c
 ## Estructura
 | Carpeta | Contenido |
 |---|---|
-| `datos/` | Archivo de la prueba con las hojas Respuestas, Bitacora_IA y Analisis_Propuestos |
-| `validacion/` | `validacion_independiente.py`: limpieza y cifras de control calculadas fuera de Power BI |
-| `docs/01_PowerQuery_M.md` | Consultas M de limpieza y transformación |
-| `docs/02_Modelo_y_DAX.md` | Modelo estrella, medidas DAX, RLS, selector de métrica y preparación para IA |
-| `docs/03_Consultas_al_negocio.md` | Consultas de criterio enviadas al área comercial |
-| `powerbi/` | Proyecto Power BI en formato PBIP |
+| `powerbi/` | Proyecto **PBIP** (`PruebaCSC.pbip`): modelo en TMDL y reporte de 6 páginas en PBIR |
+| `datos/` | Archivo de la prueba con las hojas **Respuestas**, **Bitacora_IA** y **Analisis_Propuestos** completas |
+| `validacion/` | `validacion_independiente.py`: limpieza y las 13 cifras de control calculadas fuera de Power BI |
+| `docs/` | Documento técnico (DOCX y PDF), consultas M, modelo y DAX, consultas al negocio |
+| `presentacion/` | Presentación de 12 diapositivas (PPTX con transición Transformación) y su copia en PDF |
+| `scripts_generacion/` | Script que generó las páginas del reporte (retícula de 12 columnas) |
+
+## Abrir el proyecto
+1. Abrir `powerbi/PruebaCSC.pbip` con Power BI Desktop.
+2. En **Home > Transform data > Edit parameters**, ajustar `RutaArchivo` a la ruta local del Excel de la prueba.
+3. **Home > Refresh**.
 
 ## Validación independiente
 ```bash
@@ -19,8 +24,11 @@ python validacion/validacion_independiente.py datos/prueba_analista_datos_powerb
 ```
 
 ## Calidad de datos (total de control)
-3,381 filas recibidas · 18 descartadas (13 duplicados, 3 a precio 0, 2 cantidades atípicas) · 3,363 válidas
-USD 14,110,108.66 recibido − 808,579.68 descartado = 13,301,528.98 cargado.
+3,381 filas recibidas · 18 descartadas (13 duplicados, 3 a precio 0, 2 cantidades atípicas) · 3,363 válidas.
+USD 14,110,108.66 recibido − 808,579.68 descartado = 13,301,528.98 cargado (diferencia 0).
+
+## IA conectada
+Claude con el Power BI Authoring MCP Server (Microsoft) construyó consultas, tablas, relaciones, 70 medidas, roles RLS y documentación. Cada cifra se validó contra el script independiente; los errores detectados están en la hoja Bitacora_IA.
 
 ## Autor
 Jeremy Martinez

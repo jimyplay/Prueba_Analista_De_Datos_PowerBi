@@ -1,0 +1,97 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "ccfdc8ec293d8c201a8d",
+  "position": {
+    "x": 48.0,
+    "y": 330,
+    "z": 8000,
+    "height": 710,
+    "width": 1208.0,
+    "tabOrder": 8000
+  },
+  "visual": {
+    "visualType": "waterfallChart",
+    "drillFilterOtherVisuals": true,
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "PasosPVM"
+                    }
+                  },
+                  "Property": "Paso"
+                }
+              },
+              "queryRef": "PasosPVM.Paso",
+              "nativeQueryRef": "Paso",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Valor PVM"
+                }
+              },
+              "queryRef": "_Medidas.Valor PVM",
+              "nativeQueryRef": "Valor PVM"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Column": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "PasosPVM"
+                  }
+                },
+                "Property": "Paso"
+              }
+            },
+            "direction": "Ascending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Puente de variación: 2024 comparable → 2025 YTD'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

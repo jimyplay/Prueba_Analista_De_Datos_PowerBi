@@ -1,0 +1,8 @@
+/// Cada vendedor ve solo sus ventas y metas según la tabla Seguridad (correo -> VendedorID). V04 sin acceso desde su salida (30/06/2025).
+role Vendedor
+	modelPermission: read
+
+	tablePermission dVendedor = dVendedor[VendedorID] IN CALCULATETABLE ( VALUES ( Seguridad[VendedorID] ), Seguridad[Email] = USERPRINCIPALNAME () )
+
+	annotation PBI_Id = ffe5259db0e544289580edbe4e8c23f1
+

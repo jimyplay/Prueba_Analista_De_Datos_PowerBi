@@ -1,0 +1,19 @@
+/// Pasos del puente de variación: venta año anterior comparable, efecto precio, volumen y mezcla. Se usa con [Valor PVM] en un gráfico de cascada.
+table PasosPVM
+	lineageTag: f784dc50-b8d7-4212-b2c4-5a0ba8c78674
+
+	column Paso
+		isNameInferred
+		sourceColumn: [Paso]
+		sortByColumn: Orden
+
+	column Orden
+		isHidden
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Orden]
+
+	partition PasosPVM = calculated
+		mode: import
+		source = DATATABLE ( "Paso", STRING, "Orden", INTEGER, { { "Venta 2024 comparable", 1 }, { "Efecto precio", 2 }, { "Efecto volumen", 3 }, { "Efecto mezcla", 4 } } )
+

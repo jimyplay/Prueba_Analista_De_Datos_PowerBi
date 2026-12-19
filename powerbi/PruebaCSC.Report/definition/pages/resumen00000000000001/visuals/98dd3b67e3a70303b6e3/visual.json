@@ -1,0 +1,60 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "98dd3b67e3a70303b6e3",
+  "position": {
+    "x": 787.2,
+    "y": 166,
+    "z": 6000,
+    "height": 140,
+    "width": 345.6,
+    "tabOrder": 6000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "drillFilterOtherVisuals": true,
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Cumplimiento YTD %"
+                }
+              },
+              "queryRef": "_Medidas.Cumplimiento YTD %",
+              "nativeQueryRef": "Cumplimiento YTD %"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Cumplimiento meta YTD'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

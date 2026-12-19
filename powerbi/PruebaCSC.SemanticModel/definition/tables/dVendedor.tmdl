@@ -1,0 +1,57 @@
+/// Catálogo de vendedores con fechas de ingreso y salida. V04 salió el 30/06/2025; V07 ingresó el 01/07/2025.
+table dVendedor
+	lineageTag: a0fdc299-d6a4-4316-985a-1ec1bc0eb344
+
+	column VendedorID
+		dataType: string
+		lineageTag: ccf5181a-5a6a-4b9b-aa79-c9ec1fe00a52
+		sourceColumn: VendedorID
+
+	column Vendedor
+		dataType: string
+		lineageTag: a35ce26c-155e-49c6-a38a-7e2afbb4166b
+		sourceColumn: Vendedor
+
+	column Equipo
+		dataType: string
+		lineageTag: 3f1c0b72-c9fa-4a7a-b352-2c42c640600e
+		sourceColumn: Equipo
+
+	column Senioridad
+		dataType: string
+		lineageTag: b2f6f0df-2526-4e7f-9830-430c26a3d40f
+		sourceColumn: Senioridad
+
+	column Estado
+		dataType: string
+		lineageTag: 7b309042-4816-4e68-a436-d39dc889df4c
+		sourceColumn: Estado
+
+	column FechaIngreso
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 71b5f1ac-e988-482b-b3c8-43fb5e94fd95
+		sourceColumn: FechaIngreso
+
+	column FechaSalida
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 3eb60b5b-fba8-469a-90d2-06a8402a7042
+		sourceColumn: FechaSalida
+
+	/// Total de vendedores calculado al refrescar (sin RLS). Permite detectar si hay un filtro de seguridad activo.
+	column TotalVendedores = COUNTROWS ( ALL ( dVendedor ) )
+		isHidden
+		lineageTag: 6321687b-3704-42b9-b53d-65ad6960d05f
+		summarizeBy: none
+
+	partition dVendedor = m
+		mode: import
+		source =
+				let
+				    Origen = Excel.Workbook(File.Contents(RutaArchivo), null, true),
+				    Enc = Table.PromoteHeaders(Origen{[Item = "Vendedores", Kind = "Sheet"]}[Data], [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Enc, {{"VendedorID", type text}, {"Vendedor", type text}, {"Equipo", type text}, {"Senioridad", type text}, {"Estado", type text}, {"FechaIngreso", type date}, {"FechaSalida", type date}})
+				in
+				    Tipos
+

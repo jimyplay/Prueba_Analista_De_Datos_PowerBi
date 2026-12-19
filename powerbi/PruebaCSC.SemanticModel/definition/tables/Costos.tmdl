@@ -1,0 +1,61 @@
+/// Costo unitario por producto con vigencias corregidas: traslapes recortados (prevalece la vigencia más reciente) y último costo arrastrado.
+table Costos
+	isHidden
+	lineageTag: 300342db-f9e5-424c-a274-d64f02148d2e
+
+	column ProductoID
+		dataType: string
+		lineageTag: 333d53b3-c093-418c-b340-b1960f837f4d
+		sourceColumn: ProductoID
+
+	column VigenciaDesde
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 8e79f92e-c14a-48f8-b0c0-b8aeadb0297d
+		sourceColumn: VigenciaDesde
+
+	column VigenciaHasta
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 82b3216d-0041-4fb3-a476-96a75817109a
+		sourceColumn: VigenciaHasta
+
+	column CostoUnitario
+		dataType: decimal
+		formatString: \$#,0.00
+		lineageTag: 4b9d8631-3a7e-4d1c-accc-83263131a16b
+		sourceColumn: CostoUnitario
+
+	column AjusteVigencia
+		dataType: string
+		lineageTag: 315236cf-5e63-4ee5-943e-d9dde6fc0126
+		sourceColumn: AjusteVigencia
+
+	column VigenciaHastaAjustada
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: a50d0869-8882-4444-b4c4-e8d9f92771b8
+		sourceColumn: VigenciaHastaAjustada
+
+	partition Costos = m
+		mode: import
+		source =
+				let
+				    Origen = Excel.Workbook(File.Contents(RutaArchivo), null, true),
+				    Hoja = Origen{[Item = "Costos", Kind = "Sheet"]}[Data],
+				    Enc = Table.PromoteHeaders(Hoja, [PromoteAllScalars = true]),
+				    Tipos = Table.TransformColumnTypes(Enc, {{"ProductoID", type text}, {"VigenciaDesde", type date}, {"VigenciaHasta", type date}, {"CostoUnitario", type number}}),
+				    Limpio = Table.TransformColumns(Tipos, {{"ProductoID", each Text.Upper(Text.Trim(_)), type text}}),
+				    Orden = Table.Sort(Limpio, {{"ProductoID", Order.Ascending}, {"VigenciaDesde", Order.Ascending}}),
+				    Grupos = Table.Group(Orden, {"ProductoID"}, {{"T", (t) =>
+				        let
+				            n = Table.RowCount(t),
+				            ConSig = Table.FromColumns(Table.ToColumns(t) & {List.Skip(t[VigenciaDesde], 1) & {null}, {0 .. n - 1}}, Table.ColumnNames(t) & {"SigDesde", "i"}),
+				            Ajuste = Table.AddColumn(ConSig, "AjusteVigencia", each if [SigDesde] <> null and [SigDesde] <= [VigenciaHasta] then "Traslape recortado" else if [i] = n - 1 and [VigenciaHasta] < #date(2025, 12, 15) then "Último costo arrastrado" else null, type nullable text),
+				            Hasta = Table.AddColumn(Ajuste, "VigenciaHastaAjustada", each if [SigDesde] <> null and [SigDesde] <= [VigenciaHasta] then Date.AddDays([SigDesde], -1) else if [i] = n - 1 then #date(2099, 12, 31) else [VigenciaHasta], type date)
+				        in Table.RemoveColumns(Hasta, {"SigDesde", "i"}), type table}}),
+				    Expandido = Table.ExpandTableColumn(Grupos, "T", {"VigenciaDesde", "VigenciaHasta", "CostoUnitario", "AjusteVigencia", "VigenciaHastaAjustada"}),
+				    TiposFin = Table.TransformColumnTypes(Expandido, {{"VigenciaDesde", type date}, {"VigenciaHasta", type date}, {"VigenciaHastaAjustada", type date}, {"CostoUnitario", Currency.Type}, {"AjusteVigencia", type text}})
+				in
+				    TiposFin
+

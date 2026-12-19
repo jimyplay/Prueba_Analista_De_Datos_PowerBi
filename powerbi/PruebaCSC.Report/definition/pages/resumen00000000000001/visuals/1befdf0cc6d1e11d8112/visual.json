@@ -1,0 +1,60 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "1befdf0cc6d1e11d8112",
+  "position": {
+    "x": 417.6,
+    "y": 166,
+    "z": 5000,
+    "height": 140,
+    "width": 345.6,
+    "tabOrder": 5000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "drillFilterOtherVisuals": true,
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Var % YTD AA"
+                }
+              },
+              "queryRef": "_Medidas.Var % YTD AA",
+              "nativeQueryRef": "Var % YTD AA"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Var. vs 2024 comparable'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

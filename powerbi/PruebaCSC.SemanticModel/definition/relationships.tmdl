@@ -1,0 +1,32 @@
+relationship fVentas_Fecha_dFecha_Fecha
+	fromColumn: fVentas.Fecha
+	toColumn: dFecha.Fecha
+
+relationship fVentas_ClienteID_dCliente_ClienteID
+	fromColumn: fVentas.ClienteID
+	toColumn: dCliente.ClienteID
+
+relationship fVentas_ProductoID_dProducto_ProductoID
+	fromColumn: fVentas.ProductoID
+	toColumn: dProducto.ProductoID
+
+relationship fVentas_VendedorID_dVendedor_VendedorID
+	fromColumn: fVentas.VendedorID
+	toColumn: dVendedor.VendedorID
+
+relationship dProducto_LineaNegocio_dLinea_LineaNegocio
+	fromColumn: dProducto.LineaNegocio
+	toColumn: dLinea.LineaNegocio
+
+relationship fMetas_MesFecha_dFecha_Fecha
+	fromColumn: fMetas.MesFecha
+	toColumn: dFecha.Fecha
+
+relationship fMetas_VendedorID_dVendedor_VendedorID
+	fromColumn: fMetas.VendedorID
+	toColumn: dVendedor.VendedorID
+
+relationship fMetas_LineaNegocioMeta_dLinea_LineaNegocio
+	fromColumn: fMetas.LineaNegocioMeta
+	toColumn: dLinea.LineaNegocio
+

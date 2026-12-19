@@ -1,0 +1,19 @@
+/// Correo del usuario y VendedorID que puede ver (RLS dinámica). V04 sin acceso desde su salida.
+table Seguridad
+	isHidden
+	lineageTag: 371a974d-ab43-49d7-8536-a7ac8ab64e55
+
+	column Email
+		dataType: string
+		lineageTag: 5c0c47de-9ce5-43eb-b4d9-f8c99e48a4b2
+		sourceColumn: Email
+
+	column VendedorID
+		dataType: string
+		lineageTag: efe336f0-0278-4846-a391-2f479b0def79
+		sourceColumn: VendedorID
+
+	partition Seguridad = m
+		mode: import
+		source = #table(type table [Email = text, VendedorID = text], {{"ana.perez@empresa.com", "V01"}, {"luis.gomez@empresa.com", "V02"}, {"maria.rodriguez@empresa.com", "V03"}, {"sofia.chen@empresa.com", "V05"}, {"jorge.morales@empresa.com", "V06"}, {"pedro.castillo@empresa.com", "V07"}})
+

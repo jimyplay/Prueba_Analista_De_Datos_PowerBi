@@ -1,0 +1,61 @@
+{
+  "name": "Retail Panama",
+  "dataColors": [
+    "#1F4E79",
+    "#2E86C1",
+    "#17A589",
+    "#F5B041",
+    "#E67E22",
+    "#8E6BBF",
+    "#95A5A6",
+    "#C0392B"
+  ],
+  "background": "#FFFFFF",
+  "foreground": "#1B2A41",
+  "tableAccent": "#1F4E79",
+  "good": "#17A589",
+  "neutral": "#F5B041",
+  "bad": "#C0392B",
+  "minimum": "#E8F1FA",
+  "center": "#7FB3D9",
+  "maximum": "#1F4E79",
+  "visualStyles": {
+    "*": {
+      "*": {
+        "title": [
+          {
+            "show": true,
+            "fontColor": { "solid": { "color": "#1B2A41" } },
+            "fontSize": 12,
+            "fontFamily": "Segoe UI Semibold",
+            "alignment": "left"
+          }
+        ],
+        "background": [
+          {
+            "show": true,
+            "color": { "solid": { "color": "#FFFFFF" } },
+            "transparency": 0
+          }
+        ],
+        "border": [
+          {
+            "show": true,
+            "color": { "solid": { "color": "#DDE3EA" } },
+            "radius": 8
+          }
+        ]
+      }
+    },
+    "page": {
+      "*": {
+        "background": [
+          {
+            "color": { "solid": { "color": "#F2F5F9" } },
+            "transparency": 0
+          }
+        ]
+      }
+    }
+  }
+}

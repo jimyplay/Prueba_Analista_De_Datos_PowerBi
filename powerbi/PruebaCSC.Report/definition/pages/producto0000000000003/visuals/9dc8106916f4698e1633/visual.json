@@ -1,0 +1,60 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "9dc8106916f4698e1633",
+  "position": {
+    "x": 1156.8,
+    "y": 166,
+    "z": 7000,
+    "height": 140,
+    "width": 345.6,
+    "tabOrder": 7000
+  },
+  "visual": {
+    "visualType": "cardVisual",
+    "drillFilterOtherVisuals": true,
+    "query": {
+      "queryState": {
+        "Data": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Impacto Descuento en Margen"
+                }
+              },
+              "queryRef": "_Medidas.Impacto Descuento en Margen",
+              "nativeQueryRef": "Impacto Descuento en Margen"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Impacto del descuento en margen'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}
