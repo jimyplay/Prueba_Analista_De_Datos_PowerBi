@@ -25,7 +25,11 @@
         "title": [
           {
             "show": true,
-            "fontColor": { "solid": { "color": "#1B2A41" } },
+            "fontColor": {
+              "solid": {
+                "color": "#1B2A41"
+              }
+            },
             "fontSize": 12,
             "fontFamily": "Segoe UI Semibold",
             "alignment": "left"
@@ -34,14 +38,22 @@
         "background": [
           {
             "show": true,
-            "color": { "solid": { "color": "#FFFFFF" } },
+            "color": {
+              "solid": {
+                "color": "#FFFFFF"
+              }
+            },
             "transparency": 0
           }
         ],
         "border": [
           {
             "show": true,
-            "color": { "solid": { "color": "#DDE3EA" } },
+            "color": {
+              "solid": {
+                "color": "#DDE3EA"
+              }
+            },
             "radius": 8
           }
         ]
@@ -51,7 +63,11 @@
       "*": {
         "background": [
           {
-            "color": { "solid": { "color": "#F2F5F9" } },
+            "color": {
+              "solid": {
+                "color": "#F2F5F9"
+              }
+            },
             "transparency": 0
           }
         ]

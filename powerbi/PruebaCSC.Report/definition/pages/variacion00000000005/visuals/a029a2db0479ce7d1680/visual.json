@@ -50,10 +50,5 @@
         }
       ]
     }
-  },
-  "syncGroup": {
-    "groupName": "LineaNegocio",
-    "fieldChanges": true,
-    "filterChanges": true
   }
 }

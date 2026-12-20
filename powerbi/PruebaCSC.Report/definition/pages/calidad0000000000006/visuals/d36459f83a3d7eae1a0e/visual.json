@@ -1,0 +1,116 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "d36459f83a3d7eae1a0e",
+  "position": {
+    "x": 48.0,
+    "y": 366,
+    "z": 8000,
+    "height": 674,
+    "width": 1054.0,
+    "tabOrder": 8000
+  },
+  "visual": {
+    "visualType": "clusteredBarChart",
+    "drillFilterOtherVisuals": true,
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "CalidadProblemas"
+                    }
+                  },
+                  "Property": "TipoProblema"
+                }
+              },
+              "queryRef": "CalidadProblemas.TipoProblema",
+              "nativeQueryRef": "TipoProblema",
+              "active": true
+            }
+          ]
+        },
+        "Series": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "CalidadProblemas"
+                    }
+                  },
+                  "Property": "Tratamiento"
+                }
+              },
+              "queryRef": "CalidadProblemas.Tratamiento",
+              "nativeQueryRef": "Tratamiento",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Registros con Problema"
+                }
+              },
+              "queryRef": "_Medidas.Registros con Problema",
+              "nativeQueryRef": "Registros con Problema"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "_Medidas"
+                  }
+                },
+                "Property": "Registros con Problema"
+              }
+            },
+            "direction": "Descending"
+          }
+        ],
+        "isDefaultSort": true
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Problemas por tipo y tratamiento'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

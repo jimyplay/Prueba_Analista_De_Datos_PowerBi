@@ -1,0 +1,116 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
+  "name": "6f8f91f969b933f43c45",
+  "position": {
+    "x": 1280.0,
+    "y": 366,
+    "z": 9000,
+    "height": 674,
+    "width": 592.0,
+    "tabOrder": 9000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "drillFilterOtherVisuals": true,
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "dLinea"
+                    }
+                  },
+                  "Property": "LineaNegocio"
+                }
+              },
+              "queryRef": "dLinea.LineaNegocio",
+              "nativeQueryRef": "LineaNegocio"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Variación Venta AA"
+                }
+              },
+              "queryRef": "_Medidas.Variación Venta AA",
+              "nativeQueryRef": "Variación Venta AA"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Ef Precio"
+                }
+              },
+              "queryRef": "_Medidas.Ef Precio",
+              "nativeQueryRef": "Ef Precio"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Ef Volumen"
+                }
+              },
+              "queryRef": "_Medidas.Ef Volumen",
+              "nativeQueryRef": "Ef Volumen"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "_Medidas"
+                    }
+                  },
+                  "Property": "Ef Mezcla"
+                }
+              },
+              "queryRef": "_Medidas.Ef Mezcla",
+              "nativeQueryRef": "Ef Mezcla"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Efectos por línea de negocio'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

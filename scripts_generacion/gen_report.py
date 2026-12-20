@@ -34,9 +34,11 @@ CW = (PW - 2 * MG - (NCOL - 1) * GUT) / NCOL        # 130 px
 def gx(c): return MG + c * (CW + GUT)
 def gw(span): return span * CW + (span - 1) * GUT
 HDR_Y, HDR_H = 32, 110          # franja de encabezado
-KPI_Y, KPI_H = 166, 140         # fila de indicadores
-BODY_Y, BODY_H = 330, 710       # zona de contenido (termina en 1040)
+KPI_Y, KPI_H = 166, 176         # fila de indicadores
+BODY_Y, BODY_H = 366, 674       # zona de contenido (termina en 1040)
 HALF_H = (BODY_H - GUT) / 2
+
+NO_ABREV = {"Filas Recibidas", "Filas Descartadas", "Filas Válidas", "Unidades", "Clientes Activos", "Clientes Nuevos", "Clientes Recurrentes", "Clientes Perdidos", "Clientes 80%", "Diferencia Conciliación"}
 
 class Page:
     def __init__(self, name, display):
@@ -81,7 +83,7 @@ class Page:
                 "Where": [{"Condition": {"In": {"Expressions": [{"Column": {"Expression": {"SourceRef": {"Source": "d"}}, "Property": column}}],
                                                 "Values": [[{"Literal": {"Value": default}}]]}}}]}}}}]
         self.add("slicer", x, y, w, h, query={"queryState": {"Values": {"projections": [col(entity, column)]}}},
-                 objects=objs, extra={"syncGroup": {"groupName": column, "fieldChanges": True, "filterChanges": True}})
+                 objects=objs)
 
     def cards(self, measures, y=None, h=None):
         y = KPI_Y if y is None else y; h = KPI_H if h is None else h
@@ -89,8 +91,12 @@ class Page:
         w = (PW - 2 * MG - (n - 1) * GUT) / n
         for i, m in enumerate(measures):
             name, label = (m, m) if isinstance(m, str) else m
+            objs = None
+            if name in NO_ABREV:
+                objs = {"value": [{"properties": {"displayUnits": lit("1D"), "labelDisplayUnits": lit("1D")},
+                                   "selector": {"metadata": f"{M}.{name}"}}]}
             self.add("cardVisual", round(MG + i * (w + GUT), 1), y, round(w, 1), h,
-                     query={"queryState": {"Data": {"projections": [meas(name)]}}}, title=label)
+                     query={"queryState": {"Data": {"projections": [meas(name)]}}}, title=label, objects=objs)
 
     def page_filter(self, entity, column, value):
         self.filters.append({"name": uid(self.name, "pf", column), "field": {"Column": {"Expression": {"SourceRef": {"Entity": entity}}, "Property": column}},
@@ -121,14 +127,17 @@ p.slicer(gx(9), gw(3), "dLinea", "LineaNegocio")
 p.cards([("Venta YTD", "Venta YTD"), ("Var % YTD AA", "Var. vs 2024 comparable"), ("Cumplimiento YTD %", "Cumplimiento meta YTD"),
          ("Margen Bruto %", "Margen bruto %"), ("Proyección Cierre Mes", "Proyección cierre dic-2025")])
 p.add("slicer", gx(0), BODY_Y, gw(7), 76, query={"queryState": {"Values": {"projections": [col("Selector Métrica", "Selector Métrica")]}}},
-      objects={"data": [{"properties": {"mode": lit("'Basic'")}}], "selection": [{"properties": {"strictSingleSelect": lit("true")}}],
+      objects={"data": [{"properties": {"mode": lit("'Dropdown'")}}], "selection": [{"properties": {"strictSingleSelect": lit("true")}}],
                "general": [{"properties": {"filter": {"filter": {"Version": 2, "From": [{"Name": "s", "Entity": "Selector Métrica", "Type": 0}],
                    "Where": [{"Condition": {"In": {"Expressions": [{"Column": {"Expression": {"SourceRef": {"Source": "s"}}, "Property": "Selector Métrica"}}],
-                                                   "Values": [[{"Literal": {"Value": "'Monto'"}}]]}}}]}}}}]}, title="Métrica")
+                                                   "Values": [[{"Literal": {"Value": "'Monto'"}}]]}}}]}}}}]}, vco={"title": [{"properties": {"show": lit("false")}}]})
 p.add("lineChart", gx(0), BODY_Y + 76 + GUT, gw(7), BODY_H - 76 - GUT,
-      query={"queryState": {"Category": {"projections": [col("dFecha", "AñoMes")]},
-                            "Y": {"projections": [col("Selector Métrica", "Selector Métrica", active=False)]}},
-             "sortDefinition": sort_by_col("dFecha", "AñoMes")},
+      query={"queryState": {"Category": {"projections": [col("dFecha", "MesInicio")]},
+                            "Y": {"projections": [meas("Venta Neta"), meas("Unidades"), meas("Margen Bruto")],
+                                  "fieldParameters": [{"parameterExpr": {"Column": {"Expression": {"SourceRef": {"Entity": "Selector Métrica"}}, "Property": "Selector Métrica"}},
+                                                       "index": 0, "length": 3}]}},
+             "sortDefinition": sort_by_col("dFecha", "MesInicio")},
+      objects={"categoryAxis": [{"properties": {"axisType": lit("'Continuous'")}}]},
       title="Evolución mensual (métrica seleccionada)", extra=None)
 p.add("clusteredColumnChart", gx(7), BODY_Y, gw(5), BODY_H,
       query={"queryState": {"Category": {"projections": [col("dFecha", "Mes")]},
@@ -205,7 +214,8 @@ p.add("waterfallChart", gx(0), BODY_Y, gw(8), BODY_H,
       query={"queryState": {"Category": {"projections": [col("PasosPVM", "Paso")]},
                             "Y": {"projections": [meas("Valor PVM")]}},
              "sortDefinition": sort_by_col("PasosPVM", "Paso")},
-      title="Puente de variación: 2024 comparable → 2025 YTD")
+      objects={"valueAxis": [{"properties": {"start": lit("6000000D")}}], "labels": [{"properties": {"show": lit("true")}}]},
+      title="Puente de variación: 2024 comparable → 2025 YTD (eje desde USD 6 M)")
 p.add("tableEx", gx(8), BODY_Y, gw(4), BODY_H,
       query={"queryState": {"Values": {"projections": [col("dLinea", "LineaNegocio", active=False), meas("Variación Venta AA"), meas("Ef Precio"), meas("Ef Volumen"), meas("Ef Mezcla")]}}},
       title="Efectos por línea de negocio")

@@ -50,10 +50,5 @@
         }
       ]
     }
-  },
-  "syncGroup": {
-    "groupName": "SegmentoCliente",
-    "fieldChanges": true,
-    "filterChanges": true
   }
 }

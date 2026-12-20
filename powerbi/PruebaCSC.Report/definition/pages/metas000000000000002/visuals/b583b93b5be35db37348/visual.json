@@ -50,10 +50,5 @@
         }
       ]
     }
-  },
-  "syncGroup": {
-    "groupName": "Mes",
-    "fieldChanges": true,
-    "filterChanges": true
   }
 }

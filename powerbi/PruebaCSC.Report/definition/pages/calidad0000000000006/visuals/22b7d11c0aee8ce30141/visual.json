@@ -5,7 +5,7 @@
     "x": 356.0,
     "y": 166,
     "z": 3000,
-    "height": 140,
+    "height": 176,
     "width": 284.0,
     "tabOrder": 3000
   },
@@ -33,6 +33,31 @@
           ]
         }
       }
+    },
+    "objects": {
+      "value": [
+        {
+          "properties": {
+            "displayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            },
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Medidas.Filas Descartadas"
+          }
+        }
+      ]
     },
     "visualContainerObjects": {
       "title": [

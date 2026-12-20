@@ -5,7 +5,7 @@
     "x": 48.0,
     "y": 166,
     "z": 4000,
-    "height": 140,
+    "height": 176,
     "width": 345.6,
     "tabOrder": 4000
   },
@@ -33,6 +33,31 @@
           ]
         }
       }
+    },
+    "objects": {
+      "value": [
+        {
+          "properties": {
+            "displayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            },
+            "labelDisplayUnits": {
+              "expr": {
+                "Literal": {
+                  "Value": "1D"
+                }
+              }
+            }
+          },
+          "selector": {
+            "metadata": "_Medidas.Clientes Activos"
+          }
+        }
+      ]
     },
     "visualContainerObjects": {
       "title": [

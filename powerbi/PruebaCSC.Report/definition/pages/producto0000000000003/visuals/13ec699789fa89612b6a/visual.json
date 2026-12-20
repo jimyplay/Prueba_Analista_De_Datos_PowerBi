@@ -50,10 +50,5 @@
         }
       ]
     }
-  },
-  "syncGroup": {
-    "groupName": "Marca",
-    "fieldChanges": true,
-    "filterChanges": true
   }
 }

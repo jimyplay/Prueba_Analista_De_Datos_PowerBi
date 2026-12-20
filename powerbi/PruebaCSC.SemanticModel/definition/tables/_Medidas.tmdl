@@ -229,7 +229,7 @@ table _Medidas
 	/// Porcentaje acumulado de venta para el Pareto de clientes. Responde a los filtros de la página.
 	measure 'Venta Acum % Cliente' =
 			VAR VentaCli = [Venta Neta]
-			VAR Tabla = ADDCOLUMNS ( ALLSELECTED ( dCliente[ClienteID] ), "@v", [Venta Neta] )
+			VAR Tabla = ADDCOLUMNS ( ALLSELECTED ( dCliente ), "@v", [Venta Neta] )
 			VAR Total = SUMX ( Tabla, [@v] )
 			VAR Acum = SUMX ( FILTER ( Tabla, [@v] >= VentaCli ), [@v] )
 			RETURN IF ( NOT ISBLANK ( VentaCli ), DIVIDE ( Acum, Total ) )
@@ -240,7 +240,7 @@ table _Medidas
 	/// Clase ABC del cliente: A hasta el 80% acumulado, B hasta el 95%, C el resto. Dinámica con filtros.
 	measure 'Clase ABC' =
 			VAR VentaCli = [Venta Neta]
-			VAR Tabla = ADDCOLUMNS ( ALLSELECTED ( dCliente[ClienteID] ), "@v", [Venta Neta] )
+			VAR Tabla = ADDCOLUMNS ( ALLSELECTED ( dCliente ), "@v", [Venta Neta] )
 			VAR Total = SUMX ( Tabla, [@v] )
 			VAR AcumPrevio = SUMX ( FILTER ( Tabla, [@v] > VentaCli ), [@v] )
 			RETURN IF ( ISBLANK ( VentaCli ), BLANK (),
@@ -303,7 +303,10 @@ table _Medidas
 		lineageTag: abb62259-0f50-475e-af7e-ef31ad81fb7f
 
 	/// 1 - venta neta / venta bruta, sin devoluciones.
-	measure 'Descuento Ponderado %' = 1 - DIVIDE ( CALCULATE ( [Venta Neta], fVentas[Cantidad] > 0 ), CALCULATE ( [Venta Bruta], fVentas[Cantidad] > 0 ) )
+	measure 'Descuento Ponderado %' =
+			VAR Bruta = CALCULATE ( [Venta Bruta], fVentas[Cantidad] > 0 )
+			VAR Neta = CALCULATE ( [Venta Neta], fVentas[Cantidad] > 0 )
+			RETURN IF ( NOT ISBLANK ( Bruta ), 1 - DIVIDE ( Neta, Bruta ) )
 		formatString: 0.00%
 		displayFolder: 05 Descuentos
 		lineageTag: d3901853-8a01-4cca-917f-4d101b39bcb3

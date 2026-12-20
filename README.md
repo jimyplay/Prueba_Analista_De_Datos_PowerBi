@@ -10,6 +10,7 @@ Modelo semántico y dashboard en Power BI para analizar ventas, rentabilidad y c
 | `validacion/` | `validacion_independiente.py`: limpieza y las 13 cifras de control calculadas fuera de Power BI |
 | `docs/` | Documento técnico (DOCX y PDF), consultas M, modelo y DAX, consultas al negocio |
 | `presentacion/` | Presentación de 12 diapositivas (PPTX con transición Transformación) y su copia en PDF |
+| `evidencia/` | Capturas de las 6 páginas del dashboard y del modelo |
 | `scripts_generacion/` | Script que generó las páginas del reporte (retícula de 12 columnas) |
 
 ## Abrir el proyecto
@@ -32,3 +33,10 @@ Claude con el Power BI Authoring MCP Server (Microsoft) construyó consultas, ta
 
 ## Autor
 Jeremy Martinez
+
+## Capturas
+| | |
+|---|---|
+| ![Resumen](evidencia/01_resumen_ejecutivo.png) | ![Metas](evidencia/02_metas_vendedores.png) |
+| ![Producto](evidencia/03_producto_margen.png) | ![Clientes](evidencia/04_clientes.png) |
+| ![Variación](evidencia/05_variacion_2025_vs_2024.png) | ![Calidad](evidencia/06_calidad_datos.png) |

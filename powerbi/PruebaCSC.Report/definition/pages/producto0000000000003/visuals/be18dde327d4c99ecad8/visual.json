@@ -110,10 +110,5 @@
         }
       ]
     }
-  },
-  "syncGroup": {
-    "groupName": "Año",
-    "fieldChanges": true,
-    "filterChanges": true
   }
 }

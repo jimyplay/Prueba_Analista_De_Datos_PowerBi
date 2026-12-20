@@ -3,12 +3,14 @@ table PasosPVM
 	lineageTag: f784dc50-b8d7-4212-b2c4-5a0ba8c78674
 
 	column Paso
+		lineageTag: 175be57c-c0d8-4856-8e91-14f3e6019828
 		isNameInferred
 		sourceColumn: [Paso]
 		sortByColumn: Orden
 
 	column Orden
 		isHidden
+		lineageTag: ff62b676-35de-4cbf-bee5-f6e60600bcf6
 		summarizeBy: none
 		isNameInferred
 		sourceColumn: [Orden]
