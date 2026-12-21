@@ -1,6 +1,6 @@
 # Prueba técnica · Analista de Datos (Power BI + IA)
 
-**Candidato:** Jeremy Martinez · **Fecha de corte de la información:** 15/12/2025 · Datos ficticios
+**Candidato:** Jeremy Martinez · **Entregado:** 21/12/2026 · **Fecha de corte de los datos:** 15/12/2025 (ficticios)
 
 Modelo semántico y dashboard en Power BI para analizar ventas, rentabilidad y cumplimiento de metas de una empresa que vende televisores a clientes corporativos, construido con IA conectada al modelo mediante MCP.
 
